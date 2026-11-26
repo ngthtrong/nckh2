@@ -1,4 +1,3 @@
-:codex-file-citation{path="D:/thanhtrong/nckh2/report/main.pdf" purpose="output"}
 
 ## Kết quả đối chiếu nhận xét
 
