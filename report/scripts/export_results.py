@@ -221,7 +221,7 @@ def main():
         if 'hdbscan' in key:return 'HDBSCAN'
         if 'dbscan' in key:return 'DBSCAN mọi đặc trưng'
         raise ValueError(key)
-    table('rq1-benchmark','Kết quả RQ1 trên 40 run test của Generator 3.0','tab:rq1-benchmark','lrrr',
+    table('rq1-benchmark',r'Kết quả RQ1 trên 40 run test của Generator 3.0; nguồn dữ liệu: Nguyen và cộng sự~\citep{nguyen2026floodrescue}','tab:rq1-benchmark','lrrr',
           ['Phương pháp',r'ARI [CI 95\%]','Pair F1','ĐK cụm (km)'],
           [[method_name(r['method']),fmt(r['ari_mean'])+' ['+fmt(r['ari_ci95_low'])+'; '+fmt(r['ari_ci95_high'])+']',
             fmt(r['pair_f1_mean']),fmt(r['mean_diameter_km'])] for r in sorted(benchmark,key=lambda x:-float(x['ari_mean']))],
@@ -235,7 +235,7 @@ def main():
         group={r['method']:r for r in stress if r['scenario']==key}
         data.append([display,*[fmt(group[m]['ari_original_mean']) for m in
                               ['product_cij_louvain','additive_cij_louvain','product_cij_leiden','geo_time_dbscan']]])
-    table('rq1-stress','ARI dưới nhiễu cố định; đánh giá trên báo cáo gốc có liên kết sự kiện','tab:rq1-stress',
+    table('rq1-stress',r'ARI dưới nhiễu cố định; đánh giá trên báo cáo gốc có liên kết sự kiện; nguồn dữ liệu: Nguyen và cộng sự~\citep{nguyen2026floodrescue}','tab:rq1-stress',
           'lrrrr',['Điều kiện','Product','Additive','Leiden','DBSCAN'],data,
           r'\RepoPath{thucnghiem/results/rq1_results/aggregate/rq1_stress_summary.csv}; không gộp lần chạy lại trong rq1\_results\_v2.')
     align=rows('thucnghiem/results/rq2_results/rq2_summary.csv')
@@ -247,7 +247,7 @@ def main():
             ci=json.loads(r['paired_confidence_interval'])
             data.append([display.get(r['method'],r['method'].replace('_',r'\_')),fmt(r['mean']),
                          '['+fmt(ci[0])+'; '+fmt(ci[1])+']'])
-    table('rq2-alignment','NDCG@5 với nhóm sự kiện oracle trên 40 seed Candidate 4.1','tab:rq2-alignment',
+    table('rq2-alignment',r'NDCG@5 với nhóm sự kiện oracle trên 40 seed Candidate 4.1; nguồn dữ liệu: Nguyen và cộng sự~\citep{nguyen2026floodrescue}','tab:rq2-alignment',
           'lrr',['Điểm xếp hạng','NDCG@5',r'CI 95\%'],data,
           r'\RepoPath{thucnghiem/results/rq2_results/rq2_summary.csv}; nhóm oracle chỉ dùng cho chẩn đoán riêng tầng xếp hạng.')
     robustness_names = {
@@ -268,10 +268,10 @@ def main():
                 row.append(fmt(next(r['mean'] for r in robustness if r['scenario'] == scenario
                                     and r['metric'] == metric and r['method'] == method)))
         data.append(row)
-    table('rq2-robustness', 'Độ nhạy RQ2: R là score có chặn, L là legacy; thấp hơn là tốt hơn',
+    table('rq2-robustness', r'Độ nhạy RQ2: R là score có chặn, L là legacy; thấp hơn là tốt hơn; nguồn dữ liệu: Nguyen và cộng sự~\citep{nguyen2026floodrescue}',
           'tab:rq2-robustness', 'lrrrrrr',
           ['Điều kiện', r'$\Delta P_R$', r'$\Delta P_L$', r'$\Delta r_R$', r'$\Delta r_L$', 'Churn R', 'Churn L'], data,
-          r'\RepoPath{thucnghiem/results/rq2_results/rq2_summary.csv}; thống kê mô tả perturbation trên split test.')
+          r'\RepoPath{thucnghiem/results/rq2_results/rq2_summary.csv}; thống kê mô tả phép biến đổi trên split test.')
     sensitivity = rows('thucnghiem/results/rq2_results/rq2_parameter_sensitivity_summary.csv')
     data = []
     symbols = {'b0': r'$b_0$', 'b1': r'$b_1$', 'b2': r'$b_2$', 'omega_e': r'$\omega_E$',
@@ -281,7 +281,7 @@ def main():
         r = next(r for r in sensitivity if r['parameter'] == parameter)
         data.append([symbols[parameter], '[' + fmt(r['metric_range_min']) + '; ' + fmt(r['metric_range_max']) + ']',
                      fmt(r['metric_range_span'], 5), r['n_test_seeds']])
-    table('rq2-sensitivity', 'Khoảng NDCG@5 trung bình trong phân tích hằng số cục bộ RQ2',
+    table('rq2-sensitivity', r'Khoảng NDCG@5 trung bình trong phân tích hằng số cục bộ RQ2; nguồn dữ liệu: Nguyen và cộng sự~\citep{nguyen2026floodrescue}',
           'tab:rq2-sensitivity', 'lrrr', ['Hằng số', 'Min--max NDCG@5', 'Span', 'Seed'], data,
           r'\RepoPath{thucnghiem/results/rq2_results/rq2_parameter_sensitivity_summary.csv}; mỗi lần chỉ thay một hằng số, trọng số được chuẩn hóa lại.')
     comparisons=rows('thucnghiem/results/rq3_results/rq3_paired_comparisons_seed.csv')
@@ -294,7 +294,7 @@ def main():
             ci=json.loads(r['paired_confidence_interval'])
             data.append([display_name,metric_name,fmt(scale*float(r['mean']),2),
                          '['+fmt(scale*ci[0],2)+'; '+fmt(scale*ci[1],2)+']',fmt(r['holm_adjusted_p_value'],6)])
-    table('rq3-effects','So sánh điểm có chặn trên phân hoạch Product: 40 cặp seed','tab:rq3-effects',
+    table('rq3-effects',r'So sánh điểm có chặn trên phân hoạch Product: 40 cặp seed; nguồn dữ liệu: Nguyen và cộng sự~\citep{nguyen2026floodrescue}','tab:rq3-effects',
           'llrrr',['Đối chứng','Chỉ số',r'$\Delta$ cải thiện',r'CI 95\%',r'$p_{\mathrm{Holm}}$'],data,
           r'\RepoPath{thucnghiem/results/rq3_results/rq3_paired_comparisons_seed.csv}; giá trị dương có lợi cho điểm có chặn; đpt = điểm phần trăm.')
     read_bytes('paper/main.tex')

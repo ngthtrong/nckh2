@@ -24,9 +24,9 @@ Mạng quá tải hoặc gián đoạn còn hạn chế truyền ảnh. Ứng d�
 
 \addsec{Mục tiêu đề tài}
 
-Theo thuyết minh, mục tiêu chung là xây dựng hệ thống trí tuệ nhân tạo trên thiết bị di động để hỗ trợ tiếp nhận, phân tích thông tin và ra quyết định cứu hộ bão lũ khi mạng không ổn định. Hệ thống hướng tới giảm thiệt hại về người và tài sản.
+Mục tiêu chung là xây dựng hệ thống trí tuệ nhân tạo trên thiết bị di động để hỗ trợ tiếp nhận, phân tích thông tin và ra quyết định cứu hộ bão lũ khi mạng không ổn định. Hệ thống hướng tới giảm thiệt hại về người và tài sản.
 
-Các mục tiêu cụ thể theo đăng ký bao gồm:
+Các mục tiêu cụ thể bao gồm:
 
 \begin{enumerate}
     \item Nâng cao khả năng nhận diện và phân tích tình huống cứu hộ từ văn bản và hình ảnh.
@@ -37,7 +37,7 @@ Các mục tiêu cụ thể theo đăng ký bao gồm:
 Các thước đo về chất lượng mô hình, độ trễ và đồng bộ được trình bày theo từng thành phần trong Bảng~\ref{tab:objective-metrics}.
 
 
-Đối với phần nghiên cứu thuật toán, ba câu hỏi nghiên cứu được đặt ra như sau:
+Phần nghiên cứu thuật toán của đề tài đã được nhóm công bố trong bài báo của Nguyen và cộng sự~\citep{nguyen2026floodrescue}. Ba câu hỏi nghiên cứu được đặt ra như sau:
 
 
 \begin{enumerate}
@@ -54,7 +54,7 @@ Các thước đo về chất lượng mô hình, độ trễ và đồng bộ �
 \begin{enumerate}
     \item \textbf{Thu thập và xử lý dữ liệu:} Khảo sát các nghiên cứu về nhận diện ảnh, phân tích văn bản, Edge AI và phân cụm; chuẩn hóa, gán nhãn dữ liệu phục vụ huấn luyện và đánh giá.
     \item \textbf{Phân tích yêu cầu và thiết kế hệ thống:} Xác định chức năng, yêu cầu hiệu năng và khả năng hoạt động khi mạng gián đoạn; thiết kế kiến trúc, cơ sở dữ liệu và luồng trao đổi giữa ứng dụng với máy chủ.
-    \item \textbf{Huấn luyện và tối ưu mô hình:} Huấn luyện MobileNetV3-Large; so sánh chuyển đổi định dạng, lượng tử hóa và cắt tỉa trên cùng tập kiểm thử theo độ chính xác, kích thước và độ trễ. Kết quả CPU máy tính và điện thoại được phân tích riêng. Pilot CrisisMMD bổ sung huấn luyện các bộ phân loại chỉ văn bản, chỉ ảnh và fusion đặc trưng cho cùng nhãn informative, đánh giá trên một sự kiện giữ riêng; nhiệm vụ này độc lập với phân loại mức ngập và các RQ.
+    \item \textbf{Huấn luyện và tối ưu mô hình:} Huấn luyện MobileNetV3-Large; so sánh chuyển đổi định dạng, lượng tử hóa và cắt tỉa trên cùng tập kiểm thử theo độ chính xác, kích thước và độ trễ. Kết quả CPU máy tính và điện thoại được phân tích riêng. Thử nghiệm thăm dò CrisisMMD bổ sung huấn luyện các bộ phân loại chỉ văn bản, chỉ ảnh và fusion đặc trưng cho cùng nhãn informative, đánh giá trên một sự kiện giữ riêng; nhiệm vụ này độc lập với phân loại mức ngập và các RQ.
     \item \textbf{Phân tích tiếng Việt và fusion:} Đánh giá TF-IDF, DistilBERT frozen/fine-tuning và fusion với MobileNetV3-Large trên bản dịch CrisisMMD, dùng nhãn AI từ văn bản nguồn (Mục~\ref{sec:vi-silver-pilot}). Dữ liệu này là cơ sở đánh giá tiếng Việt của nghiên cứu; trích xuất thông tin và camera/Android là các hướng mở rộng riêng.
     \item \textbf{Phân cụm và xếp hạng:} Xây dựng đồ thị từ vị trí, thời gian và ngữ cảnh; so sánh chất lượng phân cụm, độ ổn định điểm ưu tiên và kết quả điều phối mô phỏng khi có dữ liệu thiếu, nhiễu hoặc trùng lặp. Cấu hình được chọn trên tập hiệu chỉnh trước khi đánh giá trên tập kiểm thử; các phương pháp dùng cùng điều kiện nhiễu trong mỗi lần chạy.
     \item \textbf{Phát triển và kiểm thử phần mềm:} Xây dựng ứng dụng Flutter, backend Python và dashboard; kiểm tra tạo, lưu, gửi, đồng bộ báo cáo và khả năng truyền dữ liệu dưới mạng yếu giả lập.
@@ -75,7 +75,7 @@ Các thước đo về chất lượng mô hình, độ trễ và đồng bộ �
 \begin{itemize}
     \item \textbf{Thời gian:} 06 tháng, từ tháng 05/2026 đến tháng 10/2026.
     \item \textbf{Nội dung và nền tảng:} Phân tích thông tin cứu hộ bằng AI tại thiết bị; tạo, lưu và gửi báo cáo qua HTTP hoặc SMS gateway; đồng bộ khi có mạng; phân cụm, xếp hạng và hiển thị trên ứng dụng di động, web. Phân cụm xử lý các tập báo cáo hiện có, dashboard cập nhật theo chu kỳ; quyết định điều phối vẫn do con người thực hiện.
-    \item \textbf{Dữ liệu:} Bộ \texttt{Dataset\_Flood} gồm ảnh ngập đô thị từ các bộ dữ liệu công khai, báo chí Việt Nam và ảnh tự chụp. Hồ sơ thu thập có nêu AlleyFloodNet và FloodNet. CrisisMMD cung cấp \MMTrainN/\MMDevN/\MMTestN{} cặp train/validation/test cho nhãn informative và tập con dịch tiếng Việt/nhãn AI cho request. RQ1 dùng dữ liệu bán tổng hợp; RQ2/RQ3 dùng dữ liệu tổng hợp. Các nguồn và cách sử dụng được trình bày ở Mục~\ref{sec:02-data-methods-data}.
-    \item \textbf{Phân tích ảnh và thông tin khẩn cấp:} Đo mô hình ảnh trên CPU và điện thoại. Hồi quy logistic xử lý các dấu hiệu chọn trên biểu mẫu. Nhánh văn bản tự do và kết hợp ảnh--văn bản được đánh giá ngoại tuyến (Mục~\ref{sec:mobile-integration-status}).
+    \item \textbf{Dữ liệu:} Bộ \texttt{Dataset\_Flood} gồm ảnh ngập đô thị từ các bộ dữ liệu công khai, báo chí Việt Nam và ảnh tự chụp. CrisisMMD cung cấp \MMTrainN/\MMDevN/\MMTestN{} cặp train/validation/test cho nhãn informative và tập con dịch tiếng Việt/nhãn AI cho request. RQ1 dùng dữ liệu bán tổng hợp; RQ2/RQ3 dùng dữ liệu tổng hợp. Các nguồn và cách sử dụng được trình bày ở Mục~\ref{sec:02-data-methods-data}.
+    \item \textbf{Phân tích ảnh và thông tin khẩn cấp:} Đo mô hình ảnh trên CPU và điện thoại. Hồi quy logistic xử lý các dấu hiệu chọn trên biểu mẫu. Nhánh văn bản tự do và kết hợp ảnh--văn bản được đánh giá ngoại tuyến (Mục~\ref{sec:02-scope}).
     \item \textbf{Mạng và giới hạn ứng dụng:} Lưu cục bộ và gửi lại khi kết nối phục hồi; không nghiên cứu dự báo khí tượng--thủy văn hoặc điều hành cứu hộ tự động.
 \end{itemize}

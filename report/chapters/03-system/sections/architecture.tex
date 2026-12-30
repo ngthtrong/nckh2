@@ -1,8 +1,16 @@
 \section{Kiến trúc hệ thống}\label{sec:03-system-architecture}
 \subsection{Tổng thể các thành phần}
-Hệ thống gồm ứng dụng Flutter để gửi báo cáo hiện trường, máy chủ FastAPI để phân cụm Louvain và tính điểm ưu tiên $P(c)$, cùng Web GIS dùng Leaflet để hỗ trợ điều phối. SQLite ở chế độ WAL lưu trạng thái nghiệp vụ; ảnh được lưu riêng trên máy chủ.
+Hệ thống gồm bốn thành phần chính, đảm nhiệm các khâu ghi nhận báo cáo tại hiện trường, xử lý trên máy chủ, lưu trữ dữ liệu và hỗ trợ điều phối cứu hộ.
 
-MobileNetV3 và mô hình khẩn cấp có cấu trúc chạy tại thiết bị. Notebook dùng cho thực nghiệm ngoại tuyến, tách với luồng xử lý báo cáo của ứng dụng.
+\textbf{Ứng dụng di động Flutter.} Người dân dùng ứng dụng để tạo báo cáo hiện trường, đính kèm ảnh và ghi nhận vị trí khi có. MobileNetV3-Large nhận diện mức ngập từ ảnh, còn mô hình khẩn cấp có cấu trúc tính điểm từ các dấu hiệu được chọn trên biểu mẫu. Cả hai mô hình chạy trực tiếp trên thiết bị. Khi kết nối gián đoạn, ứng dụng giữ báo cáo trong hàng đợi cục bộ để gửi lại.
+
+\textbf{Máy chủ FastAPI.} Máy chủ tiếp nhận và đồng bộ báo cáo từ ứng dụng, dùng thuật toán Louvain để nhóm các báo cáo liên quan thành cụm sự kiện và tính điểm ưu tiên $P(c)$ cho từng cụm. Báo cáo thiếu vị trí được chuyển sang danh sách chờ xác minh để điều phối viên bổ sung.
+
+\textbf{Cơ sở dữ liệu và lưu trữ ảnh.} SQLite ở chế độ WAL lưu thông tin báo cáo, trạng thái xử lý và nhật ký thao tác. Tệp ảnh được lưu riêng trên máy chủ và liên kết với báo cáo tương ứng.
+
+\textbf{Bản đồ điều phối Web GIS.} Giao diện dùng Leaflet để hiển thị vị trí báo cáo và các cụm sự kiện. Điều phối viên dựa vào danh sách ưu tiên để xem xét các cụm, xác minh thông tin, phân công đội cứu hộ và cập nhật trạng thái. Ứng dụng đồng bộ trạng thái từ máy chủ để người dân theo dõi tiến độ xử lý.
+
+Các notebook phục vụ thực nghiệm và phân tích kết quả ngoại tuyến, tách riêng khỏi luồng xử lý báo cáo của hệ thống.
 
 \begin{landscape}
 Hình~\ref{fig:system-architecture} trình bày các thành phần và tuyến trao đổi dữ liệu giữa ứng dụng, máy chủ và bàn điều phối.
@@ -32,41 +40,33 @@ Luồng phối hợp giữa các phân hệ và phản hồi trạng thái đư�
 \input{chapters/03-system/sections/data-models}
 
 \subsection{Dịch vụ phân cụm và hàng xem xét}
-Trong bản mã được đối chiếu, bộ chuyển đổi (adapter) đưa báo cáo lưu trữ về các trường đầu vào thuật toán. Nhãn ngập ánh xạ \texttt{non\_flood}$\mapsto0$, \texttt{low}$\mapsto0.33$, \texttt{medium}$\mapsto0.66$, \texttt{high}$\mapsto1$; trường \texttt{flood} được dùng nếu có. Điểm LR được lưu trong \texttt{E\_i}, nhưng adapter lấy $E$ từ \texttt{urgency} hoặc từ khóa mô tả. $N$ là số mắc kẹt cộng số bị thương; nếu thiếu trường trực tiếp, $V$ là số nhóm yếu thế được chọn.
+Bộ chuyển đổi đưa báo cáo lưu trữ về các trường đầu vào thuật toán. Nhãn ngập ánh xạ \texttt{non\_flood}$\mapsto0$, \texttt{low}$\mapsto0.33$, \texttt{medium}$\mapsto0.66$, \texttt{high}$\mapsto1$; trường \texttt{flood} được dùng nếu có. Adapter ưu tiên lấy $E$ từ điểm LR trong trường \texttt{E\_i} do ứng dụng gửi lên; chỉ khi không đọc được điểm hợp lệ mới dùng \texttt{urgency} hoặc từ khóa mô tả. $N$ là số mắc kẹt cộng số bị thương; nếu thiếu trường trực tiếp, $V$ là số nhóm yếu thế được chọn.
 
-Các ánh xạ trên dùng công thức và quy tắc kinh nghiệm; trọng số được cấu hình tại backend. Lược đồ đầy đủ ở phần trước là thiết kế đề xuất. Phương pháp fusion ở Mục~\ref{sec:multimodal-design}; phạm vi đánh giá trên di động ở Mục~\ref{sec:mobile-integration-status}.
+Các ánh xạ trên dùng công thức và quy tắc kinh nghiệm; trọng số được cấu hình tại backend. Lược đồ đầy đủ ở phần trước là thiết kế đề xuất. Phương pháp fusion ở Mục~\ref{sec:multimodal-design}; phạm vi đánh giá trên di động ở Mục~\ref{sec:02-scope}.
 
-\subsubsection{Luồng điểm khẩn cấp hiện tại và phương án nối điểm}
-Hình~\ref{fig:urgency-current-proposed} phân biệt đường hiện có và phương án nối điểm bằng nét đứt. Nếu có khóa \texttt{urgency}, adapter chặn số hữu hạn về $[0,1]$; giá trị lỗi hoặc không hữu hạn được trả thành thiếu. Chỉ khi vắng khóa này mới dò từ khóa: mô tả không rỗng, không khớp nhận mặc định 0.4; mô tả rỗng trả thành thiếu. Lỗi giá trị không tự chuyển sang dò từ khóa.
+\subsubsection{Luồng xử lý điểm khẩn cấp}
+Hình~\ref{fig:urgency-current} trình bày luồng sử dụng điểm khẩn cấp trên máy chủ. Adapter ưu tiên đọc \texttt{E\_i} do ứng dụng gửi lên. Khi trường này thiếu hoặc không chuyển được thành số hữu hạn, adapter mới dùng nhánh dự phòng: nếu có khóa \texttt{urgency}, chặn số hữu hạn về $[0,1]$; giá trị lỗi hoặc không hữu hạn được trả thành thiếu. Chỉ khi vắng khóa \texttt{urgency} mới dò từ khóa: mô tả không rỗng, không khớp nhận mặc định 0.4; mô tả rỗng trả thành thiếu. Lỗi giá trị \texttt{urgency} không tự chuyển sang dò từ khóa.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[>=Stealth,node distance=5mm and 7mm,font=\small,
- box/.style={draw,rounded corners=2pt,align=center,text width=62mm,minimum height=13mm},
- proposed/.style={box,dashed}]
-\node[box] (app) {Hiện tại: app tính LR từ năm cờ\\gửi trường \texttt{E\_i}};
-\node[box,below=of app] (store) {Backend lưu payload\\\texttt{E\_i} chưa được adapter đọc};
-\node[box,below=of store] (adapter) {Adapter: \texttt{urgency} nếu có\\nếu thiếu: từ khóa mô tả};
+\begin{tikzpicture}[>=Stealth,node distance=5mm,font=\small,
+ box/.style={draw,rounded corners=2pt,align=center,text width=84mm,minimum height=13mm}]
+\node[box] (app) {Ứng dụng tính LR từ năm cờ\\gửi trường \texttt{E\_i} cùng báo cáo};
+\node[box,below=of app] (store) {Máy chủ tiếp nhận và lưu payload\\giữ điểm \texttt{E\_i} do ứng dụng gửi};
+\node[box,below=of store] (adapter) {Adapter ưu tiên đọc \texttt{E\_i} hợp lệ\\Không đọc được: dùng \texttt{urgency}\\Vắng \texttt{urgency}: dò từ khóa mô tả};
 \node[box,below=of adapter] (core) {\texttt{ReportV2.E} vào lõi\\phân cụm / tổng hợp / $P_k$};
 \draw[->] (app)--(store);
-\draw[->] (store)--node[right,font=\footnotesize]{trường khác}(adapter);
+\draw[->] (store)--(adapter);
 \draw[->] (adapter)--(core);
-\node[proposed,right=of app] (inputs) {Đề xuất: giữ riêng LR, urgency,\\từ khóa và nguồn/phiên bản};
-\node[proposed,below=of inputs] (check) {Kiểm miền số, cờ thiếu, phủ định\\và bất đồng giữa các nguồn};
-\node[proposed,below=of check] (review) {Chính sách chọn nguồn cần xác nhận\\mâu thuẫn / thiếu: hàng xem xét};
-\node[proposed,below=of review] (snapshot) {Sau khi chốt hợp đồng: lưu đầu vào,\\nguồn và giá trị đưa vào lõi};
-\draw[->,dashed] (inputs)--(check);
-\draw[->,dashed] (check)--(review);
-\draw[->,dashed] (review)--(snapshot);
 \end{tikzpicture}
-\caption{Luồng khẩn cấp trong bản adapter đối chiếu và phương án nối điểm đề xuất}
-\label{fig:urgency-current-proposed}
+\caption{Luồng sử dụng điểm khẩn cấp từ ứng dụng và các nguồn dự phòng trên máy chủ}
+\label{fig:urgency-current}
 \end{figure}
 
-Phương án nối điểm giữ riêng LR, urgency và nguồn của từng giá trị. LR đi cùng phiên bản hệ số và trạng thái cờ; cờ chưa chọn có thể là chưa khai báo. Khi các nguồn bất đồng, chính sách xác minh phải được thống nhất trước khi chọn giá trị cho \texttt{ReportV2.E}. Xác suất informative/request có ngữ nghĩa khác điểm khẩn cấp.
+Giá trị khẩn cấp được chọn theo thứ tự trên được đưa vào \texttt{ReportV2.E} để phục vụ phân cụm, tổng hợp bằng chứng và tính điểm ưu tiên. Xác suất informative/request có ngữ nghĩa khác điểm khẩn cấp, không được dùng thay trực tiếp cho điểm LR.
 
 Báo cáo resolved/cancelled được loại khỏi cụm đang hoạt động. Cụm được tính lại khi version dữ liệu liên quan thay đổi; nếu một lần tính kéo dài, dịch vụ có cơ chế cập nhật nền. \texttt{clusterId} có thể đổi giữa lần chạy, còn \texttt{clusterKey} dùng ID nhỏ nhất trong cụm để hỗ trợ giữ lựa chọn trên giao diện. Khóa này cũng có thể đổi khi thành viên thay đổi; các thao tác điều phối cần xác nhận danh sách hiện tại.
 
-Adapter khử bản sao exact theo nội dung và trường quan sát, giữ ánh xạ ID gốc; kiểm hồi quy ở Mục~\ref{sec:software-revision-checks}.
+Adapter khử bản sao exact theo nội dung và trường quan sát trước khi tính ma trận tương đồng, lọc cạnh theo quantile/top-$K$ và dựng đồ thị. Mỗi nhóm dùng một nút đại diện, đồng thời giữ ánh xạ đến mọi ID gốc. Sau phân cụm Louvain, nhãn được gán về các báo cáo gốc rồi mới gom họ bằng chứng trong từng cụm để tính điểm ưu tiên. Kiểm hồi quy ở Mục~\ref{sec:software-revision-checks}.
 
 \subsection{Dashboard và vòng phản hồi}
 Dashboard được phục vụ từ backend hoặc nginx, nạp Leaflet cục bộ. Giao diện kiểm tra báo cáo và cụm thay đổi mỗi 5 giây, dùng cursor/epoch và ETag để hạn chế tải lại.

@@ -13,7 +13,7 @@ Mức 5\% được chọn, giảm 8.70\% tham số nhưng đạt macro-F1 test \
 
 Pruning lịch sử tăng Accuracy 4.30 điểm phần trăm nhưng $p$ exact bằng 0.1173 và CI chênh lệch macro-F1 chứa 0, chưa xác lập cải thiện. Với pruning 5\% mới, macro-F1 giảm 6.12 điểm, CI $[-12.15;-0.18]$, trong khi McNemar cho $p=0.0704$. Hai thủ tục xét hai đại lượng khác nhau nên không mâu thuẫn; $p>0.05$ cũng không chứng minh hai model tương đương. Lỗi nặng tăng từ 3 lên 7, còn median PTH chỉ giảm từ 10.65 xuống 10.35 ms; chưa có phép đo lặp để xác nhận mức tăng tốc nhỏ này ổn định.
 
-\paragraph{Đánh giá lại lượng tử hóa và chẩn đoán tensor.} Bảng~\ref{tab:local-image-replay} giữ riêng số liệu của phiên local. PTQ mới dùng 200 ảnh train phân tầng để calibration trên baseline ONNX FP32, không phải trên model pruning 5\%. QAT là artifact có sẵn được suy luận lại. So tốc độ chỉ trong cùng runtime: FP32 ONNX và PTQ có median 6.55 và 5.01 ms, còn QAT là 19.53 ms. Đây không phải benchmark Android.
+\paragraph{Đánh giá lại lượng tử hóa và chẩn đoán tensor.} Bảng~\ref{tab:local-image-replay} giữ riêng số liệu của phiên local. PTQ mới dùng 200 ảnh train phân tầng để calibration trên baseline ONNX FP32, không phải trên model pruning 5\%. QAT là tệp kết quả có sẵn được suy luận lại. So tốc độ chỉ trong cùng runtime: FP32 ONNX và PTQ có median 6.55 và 5.01 ms, còn QAT là 19.53 ms. Đây không phải benchmark Android.
 
 \input{generated/tables/local-image-replay}
 

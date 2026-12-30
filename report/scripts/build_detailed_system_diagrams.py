@@ -188,7 +188,7 @@ def architecture():
     d.arrow([(289,363),(297,363),(297,348),(240,348),(240,127),(261,127)],dashed=True,source=gateway,target=api,
             label="[2]",at=(238,151))
     d.text(10,389,"[1] HTTP: metadata/ảnh, ACK và trạng thái. [2] GSM SMS → gateway → /api/sms/inbound.",ha="left",size=9)
-    d.text(10,404,"[3] API điều phối, JSON/ETag. App gửi E_i; adapter lấy E từ urgency hoặc mô tả.",ha="left",size=9)
+    d.text(10,404,"[3] API điều phối, JSON/ETag. Ưu tiên E_i; không đọc được: urgency, rồi từ khóa mô tả.",ha="left",size=9)
     return d
 
 
@@ -198,7 +198,7 @@ def overview():
                                 (370,"3 · PHÂN CỤM","graph","teal"),(550,"4 · ĐIỀU PHỐI","screen","amber")]:
         section(d,x,10,168,381,title,glyph=glyph,kind=kind)
     create=step(d,20,51,148,53,"SOS / báo cáo chi tiết\nẢnh và AI là tùy chọn\nGPS có thể thiếu; N, V\nLưu bản ghi → Outbox")
-    send=step(d,20,125,148,53,"JCS; hash; ID / sequence\nẢnh gốc / nén / metadata\nKhông data: thử SMS\nChưa gửi: giữ queue, retry")
+    send=step(d,20,125,148,53,"JCS; hash; ID / sequence\nẢnh gốc / nén / metadata\nKhông có kết nối dữ liệu: thử SMS\nChưa gửi: giữ queue, retry")
     ack=step(d,35,205,118,44,"HTTP đã\nACK?",kind="amber",diamond=True)
     attachment=step(d,20,275,148,40,"ACK metadata; còn chờ ảnh\nGửi xong mới synced=true")
     appstatus=step(d,20,340,148,40,"GET /api/reports/status\nHiển thị; chưa cuối: tra tiếp")
@@ -318,7 +318,7 @@ def mobile():
     d=Diagram("mobile_architecture",418,"2.3 · Kiến trúc Flutter, phụ thuộc và tích hợp nền tảng",width=W)
     for y,h,title,kind in [(10,75,"PRESENTATION · GIAO DIỆN VÀ ĐIỀU PHỐI","blue"),
                            (108,105,"DOMAIN · HỢP ĐỒNG VÀ NGHIỆP VỤ DART","amber"),
-                           (237,95,"DATA · HIỆN THỰC VÀ NGUỒN DỮ LIỆU","teal")]:
+                           (237,95,"DỮ LIỆU · HIỆN THỰC VÀ NGUỒN DỮ LIỆU","teal")]:
         section(d,10,y,708,h,title,glyph="layers",kind=kind)
     icon(d,"screen",27,44,21)
     lines(d,59,46,["HomeScreen · SOS; ComposeScreen · ảnh/khai báo", "HistoryScreen / SubmittedScreen · tiến trình", "Settings / AI models; main.dart khởi tạo phụ thuộc"],width=280,leading=12)

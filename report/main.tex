@@ -6,9 +6,15 @@
 \input{template/commands}
 \input{template/bibliography}
 \input{generated/values}
+\KOMAoptions{listof=nochaptergap}
 % Give each list heading its own destination in the PDF table of contents.
 \deftocheading{lot}{\addchap{#1}}
 \deftocheading{lof}{\addchap{#1}}
+% Format the list labels without changing caption numbers or references.
+\newcommand{\ReportFigureListNumber}[1]{Hình~#1}
+\newcommand{\ReportTableListNumber}[1]{Bảng~#1}
+\DeclareTOCStyleEntry[numwidth=5em,entrynumberformat=\ReportFigureListNumber]{tocline}{figure}
+\DeclareTOCStyleEntry[numwidth=5em,entrynumberformat=\ReportTableListNumber]{tocline}{table}
 \hypersetup{pdftitle={\ProjectTitle},pdfauthor={\PrincipalName}}
 \begin{document}
 \pagestyle{empty}\hypersetup{pageanchor=false}

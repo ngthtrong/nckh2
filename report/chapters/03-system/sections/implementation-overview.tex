@@ -5,11 +5,11 @@
 \caption{Chính sách chọn chế độ gửi trong mã hiện tại}\label{tab:send-policy}
 \begin{tabularx}{\textwidth}{P{.36\textwidth}X}
 \toprule Điều kiện & Chế độ được chọn \\\midrule
-Không có data & Thử SMS; nếu không gửi được thì giữ hàng đợi \\
+Không có kết nối dữ liệu & Thử SMS; nếu không gửi được thì giữ hàng đợi \\
 Từ 1\,000 kbit/s, confidence dưới 0.90 & Ảnh gốc và thông tin \\
 Từ 1\,000 kbit/s, confidence từ 0.90 & Chỉ thông tin khi cờ ưu tiên metadata bật \\
 Từ 50 đến dưới 1\,000 kbit/s & Ảnh nén và thông tin \\
-Có data nhưng dưới 50 kbit/s & Chỉ thông tin \\
+Có kết nối dữ liệu nhưng dưới 50 kbit/s & Chỉ thông tin \\
 \bottomrule\end{tabularx}
 \end{table}
 

@@ -2,7 +2,7 @@
 \subsection{Thông tin cứu hộ đa phương thức}
 Một báo cáo cứu hộ có thể chứa ảnh, mô tả, tọa độ, thời gian và các trường khai báo. Ảnh phản ánh vùng nhìn thấy; tọa độ có thể do thiết bị đo hoặc người dùng nhập; số người mắc kẹt là lời khai. Nguồn của từng trường cần được giữ để phân biệt quan sát, suy luận của mô hình và thông tin người dùng cung cấp.
 
-Trong bản mã được đối chiếu, nhãn ảnh, mô tả, số người và nhóm yếu thế được ánh xạ thành đầu vào phân cụm, xếp hạng. Logistic Regression (LR) tính điểm khẩn cấp từ biểu mẫu; điểm được gửi và lưu nhưng adapter chưa đọc trực tiếp. Luồng ánh xạ cụ thể ở Chương~\ref{chap:03-system}; NLP/fusion và tình trạng mobile được trình bày tại Mục~\ref{sec:mobile-integration-status}.
+Nhãn ảnh, mô tả, số người và nhóm yếu thế được ánh xạ thành đầu vào phân cụm, xếp hạng. Logistic Regression (LR) tính điểm khẩn cấp từ biểu mẫu; ứng dụng gửi điểm trong trường \texttt{E\_i} để máy chủ lưu và sử dụng khi phân cụm, xếp hạng. Adapter ưu tiên đọc \texttt{E\_i}; chỉ khi không đọc được điểm hợp lệ mới lấy $E$ từ \texttt{urgency} hoặc từ khóa mô tả. Luồng ánh xạ cụ thể ở Chương~\ref{chap:03-system}; NLP/fusion và tình trạng mobile được trình bày tại Mục~\ref{sec:02-scope}.
 
 Ảnh và thông tin khai báo là \emph{dữ liệu quan sát}; đầu ra mô hình là \emph{đặc trưng suy luận}. \emph{Nhãn đánh giá} chỉ được nối khi đo chất lượng, không đưa vào suy luận.
 

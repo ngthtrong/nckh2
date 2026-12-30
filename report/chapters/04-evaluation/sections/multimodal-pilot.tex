@@ -1,5 +1,5 @@
-\subsection{Pilot đa phương thức trên dữ liệu công khai}\label{sec:multimodal-pilot}
-Phép bổ sung này dùng các cặp ảnh--tweet của CrisisMMD có nhãn hai modality thống nhất, với nhiệm vụ nhị phân informative/not informative~\cite{alam2018crisismmd,ofli2020multimodal}. Đây là thông tin hữu ích cho ứng phó thiên tai, khác nhãn khẩn cấp và lợi ích cứu hộ. Nguồn mô tả corpus tiếng Anh; chưa có đánh giá tiếng Việt. Pilot được thực hiện riêng trên CPU, không thay dữ liệu hoặc kết quả RQ1--RQ3.
+\subsection{Thử nghiệm thăm dò đa phương thức trên dữ liệu công khai}\label{sec:multimodal-pilot}
+Phép bổ sung này dùng các cặp ảnh--tweet của CrisisMMD có nhãn hai modality thống nhất, với nhiệm vụ nhị phân informative/not informative~\cite{alam2018crisismmd,ofli2020multimodal}. Đây là thông tin hữu ích cho ứng phó thiên tai, khác nhãn khẩn cấp và lợi ích cứu hộ. Phép thử ở mục này sử dụng bài đăng tiếng Anh. Kết quả trên bản dịch tiếng Việt được trình bày ở Mục~\ref{sec:vi-silver-pilot}. Thử nghiệm thăm dò được thực hiện riêng trên CPU, không thay dữ liệu hoặc kết quả RQ1--RQ3.
 
 Protocol khóa trước huấn luyện và dự đoán test. Giữ sự kiện lũ Sri Lanka làm test, bão Maria làm validation và năm sự kiện còn lại làm train. Ghép ba split gốc rồi chia theo sự kiện, nên kết quả không trực tiếp đối sánh với official split hoặc số liệu trong bài tham khảo. Chọn theo hash, tối đa 3\,000 train và 600 validation, giữ test đủ điều kiện; mỗi nhóm tweet/text chỉ chọn một cặp. Nối thêm nhóm theo hash ảnh và dHash có khoảng cách Hamming không quá 4; loại 48 mẫu thuộc nhóm xuyên split, không lấy bù. Còn \MMTrainN{} train, \MMDevN{} validation và \MMTestN{} test trong \MMTestGroups{} nhóm bản trùng. Test có 182 informative/519 not informative, khác train 2\,188/783; không điều chỉnh ngưỡng theo prior test.
 
@@ -15,8 +15,8 @@ Bảng~\ref{tab:multimodal-effects} báo hiệu macro-F1 fusion trừ từng đ�
 
 \input{generated/tables/multimodal-effects}
 
-Hiệu fusion so với text là \MMFusionTextDelta{} điểm phần trăm, CI $[\MMFusionTextLow;\MMFusionTextHigh]$; so với ảnh là \MMFusionImageDelta{} điểm phần trăm, CI $[\MMFusionImageLow;\MMFusionImageHigh]$. Cả ba CI đều chứa 0. Điểm ước lượng cao hơn trong pilot chưa đủ để kết luận fusion vượt trội hoặc hai cấu hình tương đương.
+Hiệu fusion so với text là \MMFusionTextDelta{} điểm phần trăm, CI $[\MMFusionTextLow;\MMFusionTextHigh]$; so với ảnh là \MMFusionImageDelta{} điểm phần trăm, CI $[\MMFusionImageLow;\MMFusionImageHigh]$. Cả ba CI đều chứa 0. Điểm ước lượng cao hơn trong thử nghiệm thăm dò chưa đủ để kết luận fusion vượt trội hoặc hai cấu hình tương đương.
 
-Pilot cung cấp đối chứng và ablation trên cùng nhiệm vụ/test. Điều kiện hai nhãn phải thống nhất có thể làm thiên lệch tập mẫu. Kết quả có điều kiện trong một sự kiện, chưa lặp nhiều seed học sâu hoặc đo trên Android. CLI trả nhãn informative, không ánh xạ xác suất vào $E_i$ hoặc xếp hạng cứu hộ.
+Thử nghiệm thăm dò cung cấp đối chứng và ablation trên cùng nhiệm vụ/test. Điều kiện hai nhãn phải thống nhất có thể làm thiên lệch tập mẫu. Kết quả có điều kiện trong một sự kiện, chưa lặp nhiều seed học sâu hoặc đo trên Android. CLI trả nhãn informative, không ánh xạ xác suất vào $E_i$ hoặc xếp hạng cứu hộ.
 
-\paragraph{Liên hệ với nhánh tiếng Việt.} Mục~\ref{sec:vi-silver-pilot} đánh giá request trên bản dịch và nhãn AI từ CrisisMMD. Hai pilot chia sẻ cách ghép ID và đối chiếu cấu hình, nhưng có nhiệm vụ và nhãn khác nhau. Đánh giá trên dữ liệu tiếng Việt thu nhận trực tiếp ở Mục~\ref{sec:vi-ablation-plan} là hướng mở rộng riêng.
+\paragraph{Liên hệ với nhánh tiếng Việt.} Mục~\ref{sec:vi-silver-pilot} đánh giá request trên bản dịch và nhãn AI từ CrisisMMD. Hai thử nghiệm thăm dò chia sẻ cách ghép ID và đối chiếu cấu hình, nhưng có nhiệm vụ và nhãn khác nhau. Đánh giá trên dữ liệu tiếng Việt thu nhận trực tiếp ở Mục~\ref{sec:vi-ablation-plan} là hướng mở rộng riêng.

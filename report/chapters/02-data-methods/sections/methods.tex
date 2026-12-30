@@ -16,9 +16,9 @@ Trên toàn bộ 32 trạng thái, nhãn ở threshold 0.5 khớp quy tắc OR. 
 
 \paragraph{Ví dụ minh họa, không phải mẫu thực nghiệm.} Với vector tự soạn $(0,0,0,0,0)$, thay vào hàm cho $\operatorname{sigmoid}(-1.0580446217)\simeq0.2577$. Đổi riêng cờ đầu thành một cho logit $-1.0580446217+1.1087792041$ và điểm khoảng 0.5127; đổi sang bất kỳ cờ đơn nào khác vẫn cho cùng kết quả. Ví dụ chỉ giải thích đại số từ hệ số đã lưu. Điểm 0.5127 không có nghĩa xác suất người đó nguy kịch là 51.27\%; trạng thái toàn số không cũng có thể phản ánh người dùng thiếu thông tin. Khi thiết kế lại biểu mẫu hoặc adapter, cần giữ riêng ``không có dấu hiệu'' và ``chưa biết/chưa khai báo'', thay vì âm thầm coi mọi trường thiếu là âm.
 
-Ứng dụng tính điểm khẩn cấp từ các dấu hiệu người dùng chọn và gửi điểm cùng báo cáo trong trường \texttt{E\_i}. Máy chủ lưu trường này trong dữ liệu gốc. Khi phân cụm và xếp hạng, máy chủ lấy giá trị khẩn cấp từ trường \texttt{urgency}. Nếu trường này trống, máy chủ dùng từ khóa trong mô tả.
+Ứng dụng tính điểm khẩn cấp từ các dấu hiệu người dùng chọn và gửi điểm cùng báo cáo trong trường \texttt{E\_i}. Máy chủ lưu trường này trong dữ liệu gốc và ưu tiên dùng điểm hợp lệ cho phân cụm, xếp hạng. Chỉ khi không đọc được \texttt{E\_i}, adapter mới lấy giá trị khẩn cấp từ trường \texttt{urgency}; nếu không có trường \texttt{urgency} thì dùng từ khóa trong mô tả.
 
-Quy tắc OR xác định nhãn của bảng 32 trạng thái. Hồi quy logistic cho điểm liên tục theo số dấu hiệu đã chọn. Sau khi đưa điểm hồi quy vào quy trình xếp hạng, cần đánh giá mức độ phù hợp của thứ tự ưu tiên trên dữ liệu có nhãn độc lập.
+Quy tắc OR xác định nhãn của bảng 32 trạng thái. Hồi quy logistic cho điểm liên tục theo số dấu hiệu đã chọn. Mức độ phù hợp của thứ tự ưu tiên khi sử dụng điểm hồi quy cần được đánh giá trên dữ liệu có nhãn độc lập.
 
 \paragraph{Căn cứ dấu hiệu và giới hạn ánh xạ.} Năm dấu hiệu được đối chiếu với nhóm tiêu chí đỏ của IITT dành cho người từ 12 tuổi; thẻ tham chiếu làm rõ khó thở và chấn thương nguy cơ cao \citep{whoIITT,whoIITTAdult,whoIITTReference}. IITT phục vụ phân loại bệnh nhân tại cơ sở y tế, còn ứng dụng chuyển thành cờ do người dân khai báo cho một nhóm người. Việc chọn năm tiêu chí, rút thành OR nhị phân và đơn giản hóa lời mô tả là thích nghi của nhóm; không thực hiện đầy đủ IITT, không xác nhận đánh giá của người không chuyên và không suy ra trọng số dispatch từ tiêu chí y tế. Cờ không thể di chuyển được giữ như ngữ cảnh, không thuộc năm đầu vào LR v5.
 
@@ -27,12 +27,12 @@ Quy tắc OR xác định nhãn của bảng 32 trạng thái. Hồi quy logisti
 Hash byte của CSV LR hiện tại khác hash trong JSON mô hình; tái dựng CRLF trong bộ nhớ khớp hash lịch sử. Không thay CSV hoặc manifest để xóa sai lệch này. Kiểm tra đại số trên bảng hiện tại xác nhận OR/fidelity và tính tương đương theo số cờ; chưa xác nhận nguyên byte dữ liệu tại lần huấn luyện lịch sử.
 
 \subsection{Biểu diễn báo cáo và điều kiện tiếp nhận}
-Điểm chất lượng được tính theo công thức
+Mỗi báo cáo được biểu diễn bởi bộ thuộc tính
 \begin{equation}
  r_i=(L_i,T_i,F_i,E_i,N_i,V_i,Q_i),
  \label{eq:report-tuple}
 \end{equation}
-trong đó $L_i$ là vị trí GPS, $T_i$ là thời gian báo cáo quan sát, $F_i,E_i\in[0,1]$ là bằng chứng ngập và khẩn cấp, $N_i\geq0$ là số người được khai báo, $V_i\geq0$ là bằng chứng yếu thế và $Q_i$ là heuristic confidence/provenance. Ảnh hiện diện, loại nguồn và các cờ thiếu còn được dùng để xây fingerprint và confidence, nhưng không phải nhãn sự kiện.
+trong đó $L_i$ là vị trí GPS, $T_i$ là thời gian báo cáo quan sát, $F_i,E_i\in[0,1]$ là bằng chứng ngập và khẩn cấp, $N_i\geq0$ là số người được khai báo, $V_i\geq0$ là bằng chứng yếu thế và $Q_i$ là điểm confidence được định nghĩa tại Công thức~\ref{eq:confidence-report}. Ảnh hiện diện, loại nguồn và các cờ thiếu còn được dùng để xây fingerprint và confidence, nhưng không phải nhãn sự kiện.
 
 Điều kiện vào đồ thị là $a_i=\mathbf{1}\{L_i,T_i\text{ được quan sát}\}$. Nếu $a_i=0$, báo cáo chuyển tới hàng xem xét. Việc chuyển hàng này giữ khả năng xử lý của con người thay vì tạo cạnh bằng một khoảng cách không xác định. Dữ liệu RQ1 có đầy đủ vị trí, thời gian và hai trường ngữ cảnh. Nhánh xử lý thiếu dữ liệu được kiểm tra ở mức đơn vị.
 
@@ -45,7 +45,7 @@ Confidence dùng cho xếp hạng được tính bởi
 \end{equation}
 $n_i^{\mathrm{corrob}}$ là số payload quan sát khác nhau củng cố lân cận, đếm theo định danh nội dung. Bản sao nguyên vẹn cùng payload không tự tạo thêm củng cố. Tuy nhiên, nhiều payload khác nhau được phối hợp có thể làm tăng confidence; cơ chế không chứng minh nguồn tin thật hoặc nguồn độc lập. Cách gom bản sao thành họ bằng chứng được định nghĩa ở Mục~\ref{sec:02-evidence-family}.
 
-Confidence softmax của ảnh (Công thức~\ref{eq:softmax}), confidence/provenance trong payload và $Q_i$ có vai trò khác nhau. Trong adapter, confidence ảnh có thể được lưu làm provenance/fingerprint; điểm xếp hạng vẫn tính lại $Q_i$ theo Công thức~\ref{eq:confidence-report}. Nhầm hai loại confidence sẽ làm báo cáo giải thích sai nguyên nhân thay đổi ưu tiên.
+Confidence softmax của ảnh (Công thức~\ref{eq:softmax}), confidence/thông tin truy xuất nguồn gốc trong payload và $Q_i$ có vai trò khác nhau. Trong adapter, confidence ảnh có thể được lưu làm thông tin truy xuất nguồn gốc/fingerprint; điểm xếp hạng vẫn tính lại $Q_i$ theo Công thức~\ref{eq:confidence-report}. Nhầm hai loại confidence sẽ làm báo cáo giải thích sai nguyên nhân thay đổi ưu tiên.
 
 \subsection{Độ tương đồng có xử lý thiếu ngữ cảnh}
 Gọi $I_F(i,j)$ và $I_E(i,j)$ bằng một khi cả hai báo cáo có trường tương ứng, và $m_{ij}=I_F+I_E$. Độ tương đồng ngữ cảnh là
@@ -71,9 +71,9 @@ Ký hiệu $T_{ij}^{\mathrm{sim}}$ phân biệt độ tương đồng thời gia
 Dạng tích dùng không gian như cổng: dù thời gian và ngữ cảnh phù hợp, cạnh vẫn giảm nếu hai báo cáo xa nhau. Dạng cộng cho phép mỗi thành phần đóng góp độc lập. Động cơ cổng tích có liên hệ với cấu trúc spatial--range của bộ lọc bilateral \citep{tomasi1998bilateral}; toàn bộ công thức và lựa chọn tham số ở đây là định nghĩa của nghiên cứu nhóm, không phải một công thức cứu hộ chuẩn.
 
 \subsection{Làm thưa đồ thị và phát hiện cộng đồng}
-Pipeline tính ma trận cặp đủ điều kiện, xác định ngưỡng $\theta$ bằng quantile $q$ trên trọng số khác không, bỏ cạnh có $w\leq\theta$, chọn top-$K$ láng giềng còn lại theo từng đầu mút, rồi đối xứng bằng hợp các cạnh có hướng. Louvain hoặc Leiden được chạy trên đồ thị cuối với resolution đã khóa.
+Trong backend hiện tại, adapter gom bản sao exact thành các nút đại diện và giữ ánh xạ ID gốc trước khi tính ma trận tương đồng. Trên các nút đủ điều kiện, thuật toán xác định ngưỡng $\theta$ bằng quantile $q$ trên trọng số khác không, bỏ cạnh có $w\leq\theta$, chọn top-$K$ láng giềng còn lại theo từng đầu mút, rồi đối xứng bằng hợp các cạnh có hướng. Backend chạy Louvain trên đồ thị cuối; nhãn cụm sau đó được ánh xạ về mọi ID gốc trước khi tính điểm ưu tiên. Pipeline nghiên cứu lịch sử dùng cho RQ1 chạy Louvain hoặc Leiden theo từng đối chứng, chưa có bước khử bản sao exact trước tính ma trận tương đồng.
 
-Chọn top-$K$ ở mỗi đầu mút không bảo đảm bậc vô hướng tối đa bằng $K$, vì một nút có thể được nhiều nút khác chọn. Thêm bản sao còn làm đổi phân bố trọng số dùng tính quantile và tập cạnh cạnh tranh, nên cần kiểm tra riêng tính ổn định của phân cụm.
+Chọn top-$K$ ở mỗi đầu mút không bảo đảm bậc vô hướng tối đa bằng $K$, vì một nút có thể được nhiều nút khác chọn. Trong pipeline RQ1 lịch sử, bản sao còn tham gia tính ma trận, làm đổi phân bố trọng số dùng tính quantile và tập cạnh cạnh tranh. Backend hiện tại loại các bản sao exact khỏi tập nút trước các bước này; phạm vi khử trùng và kiểm hồi quy được nêu ở Mục~\ref{sec:software-revision-checks}.
 
 Bảng~\ref{tab:cluster-params} ghi các tham số của cấu hình Product được chọn ở RQ1 và các hằng số của điểm ưu tiên. Cấu hình Additive chọn $\alpha=1$ và $q=0.95$ cùng các tham số còn lại hiệu chỉnh riêng. Hai cấu hình được hiệu chỉnh độc lập nên phép so sánh chính là giữa hai pipeline được chọn, không phải tác động nhân quả của chỉ riêng phép tích hay phép cộng.
 
@@ -96,11 +96,11 @@ Mốc số người, trần yếu thế & $N_{\mathrm{ref}},\ V_{\mathrm{cap}}$ 
 \end{table}
 
 \begin{landscape}
-Hình~\ref{fig:flow-clustering-priority} tổng hợp quy trình dựng đồ thị, phân cụm Louvain và tính điểm ưu tiên.
+Hình~\ref{fig:flow-clustering-priority} tổng hợp luồng backend hiện tại: khử bản sao exact trước tính tương đồng và dựng đồ thị, phân cụm Louvain, ánh xạ nhãn về ID gốc rồi gom họ bằng chứng để tính điểm ưu tiên. Pipeline RQ1 lịch sử chưa có bước khử bản sao trước đồ thị.
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth,height=\dimexpr\textheight-28mm\relax,keepaspectratio]{flow_06_clustering_priority.pdf}
-\caption{Quy trình phân cụm đồ thị không gian Louvain và tính điểm ưu tiên cứu hộ $P(c)$}
+\caption{Luồng backend hiện tại: khử bản sao exact trước dựng đồ thị, phân cụm Louvain và tính điểm ưu tiên cứu hộ $P(c)$}
 \label{fig:flow-clustering-priority}
 \end{figure}
 \end{landscape}
@@ -143,15 +143,17 @@ Với dạng cộng và $\alpha>0$, chặn hữu hạn từ threshold chỉ có 
 \end{equation}
 Các thuộc tính này làm rõ cấu trúc đồ thị, nhưng không chứng minh Product có ARI cao hơn hoặc lịch điều phối tốt hơn. Kết quả thực nghiệm được đánh giá độc lập với bảo đảm toán học.
 
-\subsection{Chi phí tạo đồ thị và tác động của multiplicity}
-Tính tương đồng cho $n$ báo cáo cần xét $n(n-1)/2$ cặp và lưu $O(n^2)$ nếu dùng ma trận đầy đủ. Làm thưa giảm cạnh ở đồ thị cuối, chưa loại chi phí tạo ma trận. Hợp các lựa chọn top-$K$ có tối đa $nK$ cạnh vô hướng trước khi bỏ cạnh trùng, nhưng bậc một nút vẫn có thể vượt $K$. Benchmark vài trăm báo cáo mỗi run chưa xác nhận khả năng mở rộng quy mô.
+\subsection{Chi phí tạo đồ thị và tác động của số lần nhân bản}
+Tính tương đồng cho $n$ nút đủ điều kiện cần xét $n(n-1)/2$ cặp và lưu $O(n^2)$ nếu dùng ma trận đầy đủ. Trong backend hiện tại, $n$ là số nút đại diện đủ vị trí và thời gian sau khử bản sao exact; trong pipeline RQ1 lịch sử, $n$ còn bao gồm các bản sao. Làm thưa giảm cạnh ở đồ thị cuối, chưa loại chi phí tạo ma trận. Hợp các lựa chọn top-$K$ có tối đa $nK$ cạnh vô hướng trước khi bỏ cạnh trùng, nhưng bậc một nút vẫn có thể vượt $K$. Benchmark vài trăm báo cáo mỗi run chưa xác nhận khả năng mở rộng quy mô.
 
-Sao chép làm đầu vào tăng khoảng $m$ lần thì số cặp trước làm thưa tăng xấp xỉ $m^2$ lần; cạnh bản sao còn tham gia quantile và top-$K$. Những cơ chế này có thể giải thích khác biệt giữa bất biến điểm khi cố định nhóm và biến động phân cụm, nhưng phép thử stress chưa cô lập đóng góp của từng bước.
+Trong pipeline RQ1 lịch sử, sao chép làm đầu vào tăng khoảng $m$ lần thì số cặp trước làm thưa tăng xấp xỉ $m^2$ lần; cạnh bản sao còn tham gia quantile và top-$K$. Những cơ chế này có thể giải thích khác biệt giữa bất biến điểm khi cố định nhóm và biến động phân cụm, nhưng phép thử dưới nhiễu chưa cô lập đóng góp của từng bước. Kết quả Product Louvain giảm ARI từ 0.9072 xuống 0.2964 khi nhân bản năm lần thuộc pipeline lịch sử này, không phải phép đo backend hiện tại sau hiệu chỉnh.
 
-Khử transport copy trước khi tạo đồ thị là một hướng giảm số nút lặp, nhưng cần giữ lineage để evaluator vẫn đánh giá trên đơn vị báo cáo gốc theo protocol. Nếu tự bỏ các hàng trùng rồi đổi mẫu số ARI, phép so sánh trước và sau sẽ đổi cả thuật toán lẫn bài toán đánh giá. Tương tự, chỉ giữ gần trùng bằng envelope có thể gộp quan sát độc lập; cần kiểm tra cả sai gộp và sai tách khi thử hướng này.
+Backend hiện tại đã khử bản sao exact trước khi tính tương đồng và dựng đồ thị. Một nhóm chỉ được gom khi trùng các trường quan sát của mô hình, mô tả, thông tin liên hệ và định danh ảnh; ID truyền tải không được coi là bằng chứng mới. Mỗi nhóm dùng một nút đại diện và giữ ánh xạ đến mọi ID gốc. Sau Louvain, nhãn của nút đại diện được gán về các báo cáo gốc. Bước gom gần trùng thành họ bằng chứng được thực hiện trong từng cụm khi tính điểm ưu tiên, không dùng để gộp nút trước đồ thị.
+
+Các kiểm hồi quy ở Mục~\ref{sec:software-revision-checks} xác nhận hành vi trên những ca kiểm thử đã nêu, chưa thay thế việc chạy lại toàn bộ RQ1. Khi đánh giá lại backend, cần giữ đơn vị báo cáo gốc và quy tắc tính ARI của protocol để so sánh được với kết quả lịch sử; không tự bỏ hàng trùng khỏi tập đánh giá rồi đổi mẫu số.
 
 \subsection{Họ bằng chứng và tổng hợp có chặn}\label{sec:02-evidence-family}
-Adapter gom bản sao theo nội dung và trường quan sát trước bước làm thưa đồ thị, đồng thời lưu ánh xạ đến các ID gốc. Mục~\ref{sec:software-revision-checks} trình bày các phép kiểm hồi quy.
+Sau khi backend khử bản sao exact trước đồ thị, phân cụm và ánh xạ nhãn về các ID gốc, bước tính ưu tiên tiếp tục gom bằng chứng trong từng cụm. Bước này hạn chế đóng góp lặp khi tổng hợp điểm, có vai trò khác với giảm số nút đầu vào đồ thị. Mục~\ref{sec:software-revision-checks} trình bày các phép kiểm hồi quy của backend.
 Trong cụm dự đoán thứ $k$, bản sao exact được nhận diện bằng fingerprint chuẩn tắc; bản gần trùng được liên kết bằng thành phần liên thông trong envelope quan sát. Mỗi nhóm bản sao như vậy là một \emph{họ bằng chứng}. Phương pháp gần trùng có tính bắc cầu, không phải complete linkage. Ký hiệu $\mathcal F_k$ là tập họ bằng chứng trong cụm $k$. Đặt $\widetilde N_i=\min(N_i,N_{\mathrm{ref}})$ và $\widetilde V_i=\min(V_i,V_{\mathrm{cap}})$.
 \begin{align}
  \bar E_k&=\frac{\sum_{g\in\mathcal F_k}\max_{i\in g}Q_iE_i}

@@ -7,25 +7,34 @@
 \FormLine{Người hướng dẫn: \SupervisorName}
 
 \FormSection{2. Mục tiêu đề tài:}
-Xây dựng hệ thống trí tuệ nhân tạo trên thiết bị di động để hỗ trợ tiếp nhận, phân tích thông tin và ra quyết định cứu hộ bão lũ khi mạng không ổn định. Hệ thống hướng tới giảm thiệt hại về người và tài sản.
+Xây dựng hệ thống tiếp nhận, phân tích và tổng hợp báo cáo cứu hộ bão lũ trong điều kiện mạng không ổn định. Hệ thống nhận diện mức ngập ngay trên điện thoại và tổ chức các yêu cầu trên bản đồ để hỗ trợ xác minh, xác định mức độ ưu tiên và điều phối.
 
 \FormSection{3. Tính mới và sáng tạo:}
-Đề tài kết hợp nhận diện mức ngập trên điện thoại, truyền dữ liệu theo điều kiện kết nối và gom nhóm báo cáo theo vị trí, thời gian và nội dung. Ứng dụng tính điểm khẩn cấp từ biểu mẫu. Các mô hình phân tích văn bản tiếng Việt và kết hợp ảnh với văn bản được thử nghiệm ngoại tuyến.
+Đề tài đề xuất cách tiếp cận kết hợp phân tích dữ liệu đa phương thức, trí tuệ nhân tạo tại biên và phân cụm sự kiện cứu hộ trong một hệ thống thống nhất.
+
+Thay vì phụ thuộc hoàn toàn vào máy chủ, hệ thống hướng tới thực hiện suy luận AI trực tiếp trên thiết bị di động, sử dụng mô hình học sâu được tối ưu hóa nhằm giảm yêu cầu tài nguyên và hạn chế truyền tải dữ liệu dung lượng lớn.
+
+Bên cạnh đó, việc kết hợp thông tin vị trí, thời gian và nội dung cứu hộ để phát hiện, gom nhóm các yêu cầu liên quan giúp hạn chế thông tin trùng lặp và hỗ trợ trực quan hóa tình huống cứu hộ trên bản đồ số.
 
 \FormSection{4. Kết quả nghiên cứu:}
-Trên 256 ảnh test, baseline seed 1024 đạt Accuracy \NewImageAccuracy\%, macro-F1 \NewImageMacroFOne\% và 3 lỗi nặng. Pruning lịch sử đạt Accuracy \PruningAccuracy\%, có \PruningCriticalCount{} lỗi nặng; McNemar exact $p=0.1173$, chưa xác lập cải thiện. Thử thêm 5/10/20\% chọn mức 5\% bằng validation nhưng macro-F1 test còn \LocalPrunedFOne\%; chẩn đoán tensor PTQ/QAT chưa cô lập nguyên nhân suy giảm. Trên ONNX CPU của model pruning lịch sử, macro-F1 clean \QualityCleanMacroFOne\% giảm còn \QualityDarkMacroFOne\% khi nhân độ sáng 0.4; chưa xác nhận Android/camera hoặc nhãn sau biến đổi.
+Đề tài đã xây dựng ứng dụng di động nhận diện bốn mức ngập, máy chủ tiếp nhận báo cáo và website quản lý thông tin cứu hộ. Các mô hình phân tích văn bản và kết hợp ảnh--văn bản cũng được huấn luyện và đánh giá.
 
-App tính LR từ năm cờ với nhãn OR rồi gửi và lưu điểm; adapter chưa dùng LR cho phân cụm/xếp hạng mà lấy urgency hoặc từ khóa. LR không phải NLP tiếng Việt. Pilot CrisisMMD informative tiếng Anh đạt macro-F1 text \MMTextFOne\%, fusion \MMFusionFOne\%; các CI hiệu chứa 0.
+\textbf{Về mô hình AI,} trên 256 ảnh kiểm thử, MobileNetV3-Large với seed 1024 đạt độ chính xác \NewImageAccuracy\% và macro-F1 \NewImageMacroFOne\%. Phiên bản cắt tỉa với tỷ lệ mục tiêu 1\% giảm \PruningParameterReduction\% số tham số, đạt độ chính xác \PruningAccuracy\% và macro-F1 \PruningMacroFOne\%. Kiểm định McNemar chính xác cho \(p = 0.1173\). Các mức cắt tỉa mục tiêu 5\%, 10\% và 20\% lần lượt giảm 8.70\%, 16.04\% và 30.25\% số tham số, với macro-F1 trên tập xác thực tương ứng là 74.46\%, 70.17\% và 65.30\%. Mức 5\% được chọn theo kết quả xác thực và đạt macro-F1 \LocalPrunedFOne\% trên tập kiểm thử, thấp hơn mức \NewImageMacroFOne\% của mô hình gốc. Mô hình ảnh được xuất sang ONNX và ExecuTorch/PTE. Phép đánh giá trên thiết bị gồm 32 cấu hình trên bốn mẫu điện thoại.
 
-Pilot bản dịch tiếng Việt/nhãn AI gồm \VISilverTrainN/\VISilverDevN/\VISilverTestN{} cặp train/validation/test. Fusion frozen đạt macro-F1 \VISilverFusionFOne\%, recall request \VISilverFusionRecall\%; fine-tuning DistilBERT tái chạy CUDA đạt trung bình \VISilverFineFOne\% và recall \VISilverFineRecall\% qua ba seed trên cùng test. Các metric trên được đo offline.
+Các cấu hình lượng tử hóa sau huấn luyện (PTQ) và có nhận biết lượng tử hóa khi huấn luyện (QAT) đã thử nghiệm đều giảm dung lượng nhưng cho chất lượng nhận diện thấp hơn mô hình gốc, nên chưa được đưa vào ứng dụng.
 
-Trong mạng yếu giả lập trên máy tính (50 kbit/s, độ trễ khứ hồi 600 ms), metadata và ảnh nén đều thành công 257/257 lượt, ảnh gốc 230/257 (89.49\%); các chế độ được đo riêng, chưa xác nhận mạng di động thực.
+Đối với văn bản và ảnh--văn bản, trong bài toán phân loại tính hữu ích của bài đăng tiếng Anh trên CrisisMMD, mô hình chỉ dùng văn bản đạt macro-F1 \MMTextFOne\% và mô hình kết hợp ảnh--văn bản đạt \MMFusionFOne\%. Thử nghiệm trên bản dịch tiếng Việt có nhãn do AI gán sử dụng \VISilverTrainN{} cặp huấn luyện, \VISilverDevN{} cặp xác thực và \VISilverTestN{} cặp kiểm thử. Mô hình kết hợp DistilBERT với đặc trưng ảnh, giữ cố định các bộ mã hóa, đạt macro-F1 \VISilverFusionFOne\% và độ bao phủ lớp yêu cầu hỗ trợ \VISilverFusionRecall\%. DistilBERT sau tinh chỉnh đạt macro-F1 trung bình \VISilverFineFOne\% và độ bao phủ trung bình \VISilverFineRecall\% qua ba lần huấn luyện với ba seed.
 
-RQ1 chưa xác lập Product hơn Additive độc lập (ARI 0.9072 so với 0.9191; Holm p=0.2560). RQ2 chưa xác lập lợi ích alignment chung (NDCG@5 revised 0.6669, random 0.6763), chỉ hỗ trợ bất biến exact khi grouping cố định. RQ3 trên 40 seed cho revised kém nearest-first về harm và trễ hạn mô phỏng.
+\textbf{Về ứng dụng di động,} kết quả nhận diện yêu cầu hỗ trợ trên dữ liệu tiếng Việt còn hạn chế. Trong tình huống khẩn cấp, việc gõ mô tả tự do có thể làm chậm thao tác gửi báo cáo. Ứng dụng cho người dùng chọn trong danh sách năm dấu hiệu khẩn cấp, dùng hồi quy logistic để tính điểm và gửi về máy chủ cùng kết quả nhận diện mức ngập và thông tin báo cáo. Báo cáo được lưu trước khi gửi. Khi có mạng, ứng dụng chọn gửi ảnh gốc, ảnh nén hoặc chỉ gửi thông tin tùy chất lượng kết nối và độ tin cậy nhận diện. Khi mất Internet, ứng dụng gửi SMS theo cấu hình và quyền đã cấp, đồng thời giữ báo cáo trong hàng đợi để gửi khi có mạng trở lại.
 
+Trên Samsung S10e, lượt kiểm thử đầu tiên ghi nhận lỗi đồng bộ khi tắt mạng. Sau khi sửa lỗi, lượt thứ hai ghi nhận báo cáo được giữ trong hàng đợi và gửi thành công tới máy chủ khi bật lại mạng. Ca kiểm thử SMS ghi nhận hai tin nhắn SOS được gửi và nhận thành công tại số điện thoại kiểm thử. Trong phép thử trên máy tính dùng proxy giả lập mạng ở 50 kbit/s với độ trễ khứ hồi 600 ms, gửi riêng thông tin và gửi kèm ảnh nén đều thành công 257/257 lượt, còn gửi kèm ảnh gốc thành công 230/257 lượt (89.49\%).
+
+\textbf{Về website quản lý thông tin cứu hộ,} hệ thống hiển thị vị trí báo cáo trên bản đồ, phân cụm các báo cáo theo vị trí, thời gian và nội dung, đồng thời xếp hạng ưu tiên để hỗ trợ điều phối viên xác minh, phân công và cập nhật trạng thái. Trong thực nghiệm mô phỏng, \textbf{RQ1} chưa xác lập ưu thế phân cụm của Product so với Additive được chọn độc lập. Hai phương pháp đạt ARI lần lượt là 0.9072 và 0.9191, với \(p = 0.2560\) sau hiệu chỉnh Holm. \textbf{RQ2} cho thấy điểm ưu tiên giữ nguyên khi thêm bản sao trùng khớp và giữ cố định cách gom nhóm bằng chứng cùng đầu vào tính điểm. Về chất lượng xếp hạng, kết quả chưa cho thấy lợi ích chung của điểm đề xuất, với NDCG@5 đạt 0.6669 so với 0.6763 của đối chứng ngẫu nhiên. \textbf{RQ3} cho thấy chiến lược ưu tiên điểm đến gần nhất hiệu quả hơn phương án dùng điểm ưu tiên đề xuất trong điều kiện mô phỏng, với tổn thất và tỷ lệ trễ hạn đều thấp hơn qua 40 seed.
+
+Kết quả kiểm thử xác nhận luồng lưu và gửi lại báo cáo trên điện thoại. Hiệu quả điều phối trong các ca cứu hộ thực tế cần được đánh giá cùng các đơn vị chuyên môn.
 \begin{samepage}
 \FormSection{5. Sản phẩm:}
-Ba sản phẩm đăng ký gồm ứng dụng di động hỗ trợ cứu hộ thiên tai, website quản lý thông tin cứu hộ và bộ mô hình AI đa phương thức. Bộ mô hình bàn giao nhận diện mức ngập từ ảnh. Các mô hình văn bản và ảnh--văn bản được thử ngoại tuyến.
+Sản phẩm của đề tài gồm ứng dụng di động hỗ trợ cứu hộ thiên tai, website quản lý thông tin cứu hộ và bộ mô hình AI đa phương thức. Bộ mô hình bàn giao nhận diện mức ngập từ ảnh. Mô hình văn bản và ảnh--văn bản được đánh giá trên các tập kiểm thử và chưa được tích hợp vào ứng dụng.
 \par\noindent Sản phẩm theo quy định gồm bản tin, báo cáo tóm tắt và video giới thiệu tối đa 02 phút.\par
 \end{samepage}
 
@@ -58,7 +67,7 @@ Thanh-Trong Nguyen;\newline Ngoc-Anh Le;\newline Nhu-Quynh Nguyen;\newline Tuong
 \noindent Công bố trực tuyến ngày 13/11/2026, tr.~\ProjectPublicationPages. DOI~\ProjectPublicationDOI.
 
 \FormSection{7. Đóng góp về mặt kinh tế -- xã hội, giáo dục và đào tạo, an ninh, quốc phòng và khả năng áp dụng của đề tài:}
-Sản phẩm phục vụ đào tạo, nghiên cứu Edge AI và quản lý thông tin cứu hộ.
+Sản phẩm phục vụ đào tạo và nghiên cứu về Edge AI, tối ưu mô hình và quản lý thông tin cứu hộ. Ứng dụng giúp lưu và gửi báo cáo khi kết nối gián đoạn. Bản đồ tập trung các báo cáo, hỗ trợ điều phối viên xác minh và phân công. Tác động đến thời gian cứu hộ, chi phí và thiệt hại cần được đánh giá tại hiện trường.
 
 \FormSection{8. Hiệu quả, phương thức chuyển giao kết quả nghiên cứu và khả năng áp dụng:}
-Dự kiến chuyển giao cho Trường CNTT\&TT, Đại học Cần Thơ để lưu trữ, giảng dạy và nghiên cứu. Trước khi áp dụng, cần hoàn thiện NLP/fusion, kiểm thử thiết bị, mạng, đồng bộ, phân cụm và đánh giá với đơn vị cứu hộ chuyên môn.
+Các sản phẩm dự kiến được đóng gói và chuyển giao cho Trường Công nghệ Thông tin và Truyền thông, Đại học Cần Thơ để lưu trữ, giảng dạy và nghiên cứu. Hướng tiếp theo là bổ sung dữ liệu ảnh và tiếng Việt chuyên biệt, cải thiện mô hình nén, tối ưu biểu mẫu, phát triển phân tích văn bản tự do như chức năng bổ trợ, kiểm thử trên mạng 2G/3G thực tế và đánh giá hệ thống với đơn vị cứu hộ.

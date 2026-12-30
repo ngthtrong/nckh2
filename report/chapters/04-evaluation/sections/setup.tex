@@ -1,6 +1,6 @@
 \section{Thiết lập thực nghiệm}\label{sec:04-evaluation-setup}
 \subsection{Phạm vi các phép đo}
-Chương này tổng hợp benchmark ảnh, pilot đa phương thức, RQ1--RQ3 và kiểm thử phần mềm. Bảng xuất từ JSON/CSV, giữ đúng split, cấu hình, số mẫu và đơn vị thống kê.
+Chương này tổng hợp benchmark ảnh, thử nghiệm thăm dò đa phương thức, RQ1--RQ3 và kiểm thử phần mềm. Bảng xuất từ JSON/CSV, giữ đúng split, cấu hình, số mẫu và đơn vị thống kê.
 
 \begin{longtable}{P{.28\textwidth}P{.30\textwidth}P{.31\textwidth}}
 \caption{Các nhóm thực nghiệm, dữ liệu và chỉ tiêu đánh giá}\label{tab:experiment-map}\\
@@ -10,12 +10,13 @@ Phân loại ảnh và đối chiếu runtime FP32 & \ImageTest{} ảnh test, se
 Lượng tử hóa sau huấn luyện và khi tinh chỉnh (PTQ/QAT) & Cùng \ImageTest{} ảnh test, seed \QuantizationSeed{} & Chất lượng phân loại, dung lượng và độ trễ \\
 Cắt tỉa có cấu trúc & Cùng \ImageTest{} ảnh test, seed \PruningSeed{} & Chất lượng phân loại, số tham số, dung lượng và độ trễ \\
 Ảnh suy giảm nhân tạo trên CPU & 256 ảnh, chín điều kiện ghép cặp; 252 nhóm split & Accuracy, macro-F1, recall high, lỗi nặng và CI ghép cặp \\
-Pilot ảnh--text công khai & CrisisMMD: \MMTrainN{} train, \MMDevN{} validation, \MMTestN{} test; tách theo sự kiện & Macro-F1, recall informative, cùng test IDs và CI ghép cặp \\
+Thử nghiệm thăm dò ảnh--text tiếng Anh & CrisisMMD: \MMTrainN{} train, \MMDevN{} validation, \MMTestN{} test; tách theo sự kiện & Macro-F1, recall informative, cùng test IDs và CI ghép cặp \\
+Yêu cầu hỗ trợ trên tiếng Việt dịch và nhãn AI & \VISilverTrainN{} cặp train, \VISilverDevN{} validation, \VISilverTestN{} test; test có \VISilverPositiveN{} request và \VISilverNegativeN{} no\_request; fine-tuning DistilBERT với ba seed & Accuracy, macro-F1, recall request; so sánh nhánh đơn và fusion; che từng nguồn khi suy luận; CI ghép cặp \\
 Nhận diện ảnh trên điện thoại thật & 32 cấu hình; 256 ảnh/runtime; bốn mẫu điện thoại & Accuracy, macro-F1, lỗi mức ngập, thời gian xử lý ảnh \\
 Luồng xử lý và giao diện ứng dụng di động & Hai run, chín case/run trên một điện thoại & PASS/FAIL/NOT\_RUN; chế độ gửi và tính toàn vẹn bài nhận \\
 Truyền dữ liệu dưới mạng yếu giả lập & 257 ảnh, ba cấu hình mạng, ba chế độ gửi & Tỷ lệ thành công, median/P95 độ trễ và số byte \\
 Ước lượng khẩn cấp bằng hồi quy logistic & 32 tổ hợp trạng thái tổng hợp & Độ khớp nhãn thay thế và kiểm tra tính đơn điệu \\
-Phân cụm cơ sở (RQ1) & 40 lần chạy test dữ liệu tổng hợp & Chất lượng phân hoạch và đối chiếu phương pháp \\
+Phân cụm cơ sở (RQ1) & 40 lần chạy test dữ liệu bán tổng hợp & Chất lượng phân hoạch và đối chiếu phương pháp \\
 Phân cụm dưới nhiễu và bản sao (RQ1) & 40 lần chạy, bảy điều kiện, năm phương pháp & Chất lượng phân cụm và độ biến động dưới nhiễu \\
 Xếp hạng ưu tiên cứu hộ (RQ2) & 40 seed test dữ liệu tổng hợp & Mức phù hợp với lợi ích mô phỏng, độ ổn định và độ nhạy \\
 Hệ quả điều phối (RQ3) & 40 seed; ba điều kiện/seed & Harm, trễ hạn và so sánh ghép cặp chính sách \\
@@ -23,17 +24,19 @@ E2E bổ sung trên web giả lập & Hai run, một ảnh/run, năm kịch bả
 \bottomrule
 \end{longtable}
 
-\subsection{Runtime ảnh và phạm vi thời gian}
-Artifact FP32 ghi PyTorch \BenchmarkPytorchVersion{}, ONNX Runtime \BenchmarkOnnxVersion{} và ExecuTorch runtime \BenchmarkExecutorchVersion{}. PTH/ONNX dùng CPU một luồng theo script; PTE theo runtime tương ứng. Batch bằng một, ba lượt warmup/model không tính vào latency.
+Nhánh tiếng Việt sử dụng văn bản dịch và nhãn AI từ câu nguồn. Ba lần fine-tuning dùng chung \VISilverTestN{} cặp kiểm thử; kết quả trung bình theo seed không làm tăng số mẫu kiểm thử độc lập. Kết quả chi tiết ở Mục~\ref{sec:vi-silver-pilot}.
 
-Latency chỉ tính lời gọi suy luận, không bao gồm đọc ảnh, tiền xử lý, nạp model, validation hoặc logging. Các artifact so sánh FP32, lượng tử hóa và cắt tỉa có phiên đo khác nhau, nên thời gian baseline giữa các bảng có thể khác. Đánh giá tốc độ phải dùng cặp trong cùng bảng, cùng runtime, thay vì lấy baseline nhanh nhất ở một bảng so với candidate ở bảng khác.
+\subsection{Runtime ảnh và phạm vi thời gian}
+Tệp kết quả FP32 ghi PyTorch \BenchmarkPytorchVersion{}, ONNX Runtime \BenchmarkOnnxVersion{} và ExecuTorch runtime \BenchmarkExecutorchVersion{}. PTH/ONNX dùng CPU một luồng theo script; PTE theo runtime tương ứng. Batch bằng một, ba lượt warmup/model không tính vào latency.
+
+Latency chỉ tính lời gọi suy luận, không bao gồm đọc ảnh, tiền xử lý, nạp model, validation hoặc logging. Các tệp kết quả so sánh FP32, lượng tử hóa và cắt tỉa có phiên đo khác nhau, nên thời gian baseline giữa các bảng có thể khác. Đánh giá tốc độ phải dùng cặp trong cùng bảng, cùng runtime, thay vì lấy baseline nhanh nhất ở một bảng so với candidate ở bảng khác.
 
 Đơn vị kích thước trong bảng sinh là MiB, tính byte chia $1024^2$. Nhãn MB trong các bản summary Markdown cũ được chuẩn hóa ở đây để mô tả phép biến đổi rõ ràng. Kích thước checkpoint có thể gồm trạng thái không cần suy luận, nên chỉ dùng dung lượng file không đủ để suy ra số phép tính.
 
 Benchmark trên điện thoại đo lời gọi \texttt{classifyImage}, gồm giải mã, tiền xử lý và suy luận, nên có phạm vi rộng hơn predict CPU. Không dùng chênh lệch thời gian giữa hai phạm vi này để tính speedup. Thiết lập được mô tả ở Mục~\ref{sec:phone-benchmark-setup}; kết quả và lựa chọn model/runtime ở Mục~\ref{sec:phone-benchmark-results}.
 
 \subsection{Đánh giá ảnh suy giảm nhân tạo trên CPU}\label{sec:image-quality-cpu-setup}
-Phép bổ sung giữ nguyên ONNX seed 1024 cắt tỉa có mã băm khớp asset trong ứng dụng và artifact lịch sử. Runner dùng ONNX Runtime 1.23.2, NumPy 2.2.6 và Pillow 12.0.0 trong môi trường riêng, CPU một luồng. Ba ảnh validation được dùng kiểm khả năng chạy; không dùng test để chọn checkpoint, mức suy giảm hoặc ngưỡng. Sau đó, clean parity trên đủ 256 ảnh test yêu cầu đồng thuận top-1 100\% và xác suất khớp với sai số tuyệt đối $10^{-5}$, tương đối $10^{-4}$. Chỉ khi đạt gate mới chạy các điều kiện suy giảm.
+Phép bổ sung giữ nguyên ONNX seed 1024 cắt tỉa có mã băm khớp asset trong ứng dụng và tệp kết quả lịch sử. Runner dùng ONNX Runtime 1.23.2, NumPy 2.2.6 và Pillow 12.0.0 trong môi trường riêng, CPU một luồng. Ba ảnh validation được dùng kiểm khả năng chạy; không dùng test để chọn checkpoint, mức suy giảm hoặc ngưỡng. Sau đó, clean parity trên đủ 256 ảnh test yêu cầu đồng thuận top-1 100\% và xác suất khớp với sai số tuyệt đối $10^{-5}$, tương đối $10^{-4}$. Chỉ khi đạt gate mới chạy các điều kiện suy giảm.
 
 Tám điều kiện được khóa từ protocol trước gồm JPEG q50/q20; giảm cạnh ngắn về 128/64 pixel, giữ tỷ lệ và không phóng to; Gaussian blur với $\sigma=1/2$; nhân độ sáng với $0.7/0.4$. Mỗi biến đổi xuất phát độc lập từ cùng ảnh đã sửa hướng EXIF và đổi RGB, sau đó lưu PNG không mất mát. Đầu vào clean và mọi biến thể dùng cùng tiền xử lý letterbox bilinear $256\times256$, màu đệm $(124,116,104)$, chuẩn hóa ImageNet. Mã băm ảnh cha và từng biến thể được lưu; không sửa ảnh gốc hoặc chia lại tập.
 
@@ -45,7 +48,9 @@ Giữ mọi lỗi giải mã trong mẫu số và ghi riêng với lỗi cách �
 Phiên mở rộng gồm phát lại cùng ảnh trên ONNX/PTE và chụp camera độc lập theo ID cảnh. Lưu thiết bị, APK/model, hash ảnh và tiền xử lý; khóa warmup, thứ tự, số lượt và điều kiện dừng trước test. Mỗi lượt ghi nhãn, dự đoán, lỗi và thời gian; tổng hợp theo cùng cảnh, không tính các biến thể thành mẫu độc lập. Các điều kiện đo được nêu tại Mục~\ref{sec:camera-evaluation-plan}.
 
 \subsection{Thiết lập đánh giá mô hình nhận diện trên điện thoại}\label{sec:phone-benchmark-setup}
-Phép đo trên ứng dụng Android chỉ đánh giá mô hình nhận diện mức ngập: chất lượng phân loại và thời gian xử lý ảnh của ONNX/ExecuTorch trên từng điện thoại. Đây không phải thực nghiệm E2E Android; không dùng benchmark này để đánh giá gửi SOS, GPS, đồng bộ nền hoặc SMS. Nguồn kết quả chính là các phiên benchmark đã lưu trên bốn mẫu điện thoại, có thông tin thiết bị và hash model để đối chiếu.
+Thực nghiệm có sự tham gia của bốn sinh viên, mỗi sinh viên sử dụng điện thoại cá nhân. Bốn mẫu điện thoại gồm realme 15, Redmi Note 11, Redmi Note 13 và Samsung Galaxy S10e. Các sinh viên được hướng dẫn cài đặt ứng dụng Android, mở chức năng đánh giá mô hình và thực hiện các bước đo theo cùng một quy trình. Thông tin về các thiết bị được trình bày trong Bảng 4.2.
+
+Phép đo trên từng điện thoại đánh giá chất lượng phân loại mức ngập và thời gian xử lý ảnh khi chạy mô hình bằng ONNX Runtime và ExecuTorch. Kết quả được tổng hợp từ các phiên đo đã lưu, kèm thông tin thiết bị và mã băm mô hình để đối chiếu. Các chức năng gửi SOS, GPS, đồng bộ nền và SMS được xem xét riêng trong phần kiểm thử tích hợp Android.
 
 \begin{table}[H]\centering
 \caption{Các mẫu điện thoại dùng đánh giá mô hình nhận diện}
@@ -60,11 +65,11 @@ Samsung S10e & SM-G970U & 12 / 31 & ARM64, ARM32 \\
 \bottomrule
 \end{tabular}
 \end{table}
-Thông tin thiết bị và phiên bản Android được ghi nhận trong từng phiên đo. ARM64 tương ứng \texttt{arm64-v8a}; ARM32 ở ba máy tương ứng các mục \texttt{armeabi-v7a} và \texttt{armeabi}. Đây là danh sách ABI thiết bị hỗ trợ, không phải bằng chứng tất cả ABI đã được chạy. App ghi phiên bản 0.1.0, versionCode 2001. Hồ sơ chưa ghi SoC, RAM, nhiệt độ, mức pin, hash APK hay commit build.
+Thông tin thiết bị và phiên bản Android được ghi nhận trong từng phiên đo. ARM64 tương ứng \texttt{arm64-v8a}; ARM32 ở ba máy tương ứng các mục \texttt{armeabi-v7a} và \texttt{armeabi}. Đây là danh sách ABI thiết bị hỗ trợ, không phải bằng chứng tất cả ABI đã được chạy. App ghi phiên bản 0.1.0, versionCode 2001.
 
-Các phiên benchmark đối chiếu hai định dạng ONNX và ExecuTorch/PTE. Ứng dụng hiện đóng sẵn \texttt{model.pte} để nhận diện ngoại tuyến; quản trị viên đã đăng nhập tải ONNX từ máy chủ và nạp để so sánh, với mã băm được kiểm tra theo manifest của bộ model. Bộ benchmark đã lưu gồm bốn bộ MobileNetV3-Large: seed 159 baseline, seed 159 cắt tỉa có cấu trúc, seed 1024 baseline và seed 1024 cắt tỉa có cấu trúc. Tên thư mục seed 159 cắt tỉa được lưu là \texttt{seed159-prunning}; khi xuất CSV chỉ chuẩn hóa nhãn biến thể thành \texttt{pruning}, giữ nguyên đường dẫn nguồn. Mỗi JSON ghi version, hash checkpoint, ONNX/PTE và hash artifact thực chạy; việc nhận diện bộ model dựa trên cả thư mục và metadata, không chỉ tên tệp model trong ứng dụng.
+Các phiên benchmark đối chiếu hai định dạng ONNX và ExecuTorch/PTE. Ứng dụng hiện đóng sẵn \texttt{model.pte} để nhận diện ngoại tuyến; quản trị viên đã đăng nhập tải ONNX từ máy chủ và nạp để so sánh, với mã băm được kiểm tra theo manifest của bộ model. Bộ benchmark đã lưu gồm bốn bộ MobileNetV3-Large: seed 159 baseline, seed 159 cắt tỉa có cấu trúc, seed 1024 baseline và seed 1024 cắt tỉa có cấu trúc. Tên thư mục seed 159 cắt tỉa được lưu là \texttt{seed159-prunning}; khi xuất CSV chỉ chuẩn hóa nhãn biến thể thành \texttt{pruning}, giữ nguyên đường dẫn nguồn. Mỗi JSON ghi version, hash checkpoint, ONNX/PTE và hash tệp kết quả thực chạy; việc nhận diện bộ model dựa trên cả thư mục và metadata, không chỉ tên tệp model trong ứng dụng.
 
-Dữ liệu là 256 ảnh test của Dataset\_Flood theo bộ chia tập đã lưu; tách biệt với 257 ảnh validation của phép đo mạng yếu. Nhãn gồm low, medium, high và non\_flood. Hash SHA-256 của split được đối chiếu với provenance; từng sample ID được nối với SHA-1 rút gọn của đường dẫn tương đối để kiểm tra đủ ảnh và đúng nhãn. Metadata model ghi đầu vào 256, letterbox RGB với màu đệm $(124,116,104)$ và thứ tự bốn lớp trên.
+Dữ liệu là 256 ảnh test của Dataset\_Flood theo bộ chia tập đã lưu; tách biệt với 257 ảnh validation của phép đo mạng yếu. Nhãn gồm low, medium, high và non\_flood. Hash SHA-256 của split được đối chiếu với thông tin truy xuất nguồn gốc; từng sample ID được nối với SHA-1 rút gọn của đường dẫn tương đối để kiểm tra đủ ảnh và đúng nhãn. Metadata model ghi đầu vào 256, letterbox RGB với màu đệm $(124,116,104)$ và thứ tự bốn lớp trên.
 
 Mỗi tổ hợp máy--model--runtime thực hiện năm lượt warmup rồi đánh giá từng ảnh test. Đồng hồ bao quanh lời gọi \texttt{classifyImage}, gồm giải mã, tiền xử lý và suy luận, không gồm đọc ảnh từ package. Chỉ số gồm Accuracy, macro-F1, precision/recall/F1 từng lớp, ma trận nhầm lẫn, mean, P50 và P95 thời gian; P50/P95 dùng nearest-rank theo app. Đây là một phiên đã lưu cho mỗi tổ hợp, chưa phải đo lặp nhiều phiên để suy luận độ ổn định hiệu năng.
 
@@ -83,8 +88,6 @@ Phạm vi kiểm thử được chia thành ba nhóm:
 \end{itemize}
 
 Chỉ tiêu chính là PASS/FAIL/NOT\_RUN theo từng case. Các case gửi bài đối chiếu ID và metadata với backend; ảnh gốc được kiểm tra hash, ảnh nén được kiểm tra nội dung ảnh giải mã, chế độ chỉ văn bản yêu cầu không có ảnh tải lên. Case phục hồi bằng HTTP 503 yêu cầu nhận đúng một bài và hết hàng đợi; case thiếu GPS yêu cầu tọa độ rỗng và bài thuộc hàng xem xét. PASS của luồng xử lý không yêu cầu nhãn model trùng nhãn chuẩn, nên không dùng số PASS để suy ra Accuracy/F1. Băng thông probe, chế độ gửi và số byte ảnh được ghi để giải thích hành vi; thời gian một case gồm cả xử lý/chờ/đối chiếu, không đồng nhất với độ trễ mạng. HTTP 503 ở Case 2 cũng không thay thế mất kết nối vật lý ở Case 8.
-
-Hồ sơ hai lượt thử ghi kết quả từng ca, cấu hình thiết bị, mô hình và kết quả quan sát trên máy chủ.
 
 \subsection{Thiết lập kiểm thử E2E bổ sung trên web giả lập}\label{sec:web-e2e-setup}
 Runner Playwright trong \RepoPath{thuc_nghiem_nq/experiment_e2e/e2e_system.py} thao tác ứng dụng Flutter web và dashboard, đối chiếu dữ liệu với backend. Docker Compose tách ba dịch vụ, mỗi lượt có cơ sở dữ liệu và volume riêng. Hai lượt dùng Flutter 3.47.5, Dart 3.13.4, Python 3.11.0 và Playwright 1.63.0; bản web được build mới rồi đóng gói bằng target prebuilt. Đây là kiểm thử web trên máy tính, không chạy AI on-device hoặc gửi SMS thật.
@@ -115,21 +118,21 @@ Dữ liệu gồm toàn bộ 257 ảnh thuộc tập validation của Dataset\_F
 \subsection{Cấu hình và đối chứng RQ1}
 Các phương pháp được chọn qua grid trên 20 run calibration; tập 40 run test chưa dùng để chọn tham số. Đối chứng gồm Additive Louvain, Convex Louvain, Product Leiden, Additive khớp mật độ, K-means tọa độ, gom cụm phân cấp không gian và các phương pháp mật độ. ARI tính trên báo cáo có liên kết sự kiện; các diagnostic khác kiểm tra toàn bộ payload và điểm đến.
 
-Stress cố định có bảy điều kiện: đối chứng, nhiễu tọa độ Gaussian 100/300 m theo mỗi trục cục bộ, nhiễu timestamp Gaussian 15/60 phút, bản sao exact với tổng multiplicity hai hoặc năm. Cùng perturbation được áp cho các phương pháp trong một run, không tinh chỉnh lại theo điều kiện. Tổng số fit là $40\times7\times5=1\,400$.
+Thử nghiệm dưới nhiễu cố định có bảy điều kiện: đối chứng, nhiễu tọa độ Gaussian 100/300 m theo mỗi trục cục bộ, nhiễu timestamp Gaussian 15/60 phút, bản sao exact với tổng số lần nhân bản hai hoặc năm. Cùng phép biến đổi được áp cho các phương pháp trong một run, không tinh chỉnh lại theo điều kiện. Tổng số fit là $40\times7\times5=1\,400$.
 
-ARI và pairwise F1 ở stress dùng báo cáo gốc có liên kết sự kiện để các mức sao chép có chung đơn vị đánh giá. Chẩn đoán toàn payload được giữ riêng. Các mức nhiễu là điều kiện thử có kiểm soát, không phải ước lượng sai số GPS hoặc tỷ lệ bản trùng ngoài thực địa.
+ARI và pairwise F1 ở thử nghiệm dưới nhiễu dùng báo cáo gốc có liên kết sự kiện để các mức sao chép có chung đơn vị đánh giá. Chẩn đoán toàn payload được giữ riêng. Các mức nhiễu là điều kiện thử có kiểm soát, không phải ước lượng sai số GPS hoặc tỷ lệ bản trùng ngoài thực địa.
 
 \subsection{Thiết lập RQ2}
-RQ2 dùng nhóm oracle để tách ảnh hưởng của điểm xếp hạng khỏi lỗi phân cụm. Đối chứng gồm legacy raw, chỉ khẩn cấp, chỉ số người, tuyến tính và ngẫu nhiên. Các stress gồm sao chép exact 2/5/10 lần, gần trùng, mâu thuẫn $F/E$, missingness/zero-imputation, tăng các trường dưới confidence thấp và chiến dịch phối hợp confidence cao.
+RQ2 dùng nhóm oracle để tách ảnh hưởng của điểm xếp hạng khỏi lỗi phân cụm. Đối chứng gồm legacy raw, chỉ khẩn cấp, chỉ số người, tuyến tính và ngẫu nhiên. Các phép thử dưới nhiễu gồm sao chép exact 2/5/10 lần, gần trùng, mâu thuẫn $F/E$, missingness/zero-imputation, tăng các trường dưới confidence thấp và chiến dịch phối hợp confidence cao.
 
-Số hàng perturbation không bằng số seed độc lập. Một số kịch bản có nhiều đích hoặc biến thể trong một seed; bảng mô tả có thể có 320 hoặc 628 hàng, nhưng suy luận ghép cặp vẫn tuân theo mẫu số seed của artifact. Điều kiện missingness ở RQ2 là phép perturbation score riêng, không được dùng làm bằng chứng RQ1 đã kiểm tra nhánh thiếu dữ liệu.
+Số hàng phép biến đổi không bằng số seed độc lập. Một số kịch bản có nhiều đích hoặc biến thể trong một seed; bảng mô tả có thể có 320 hoặc 628 hàng, nhưng suy luận ghép cặp vẫn tuân theo mẫu số seed của tệp kết quả. Điều kiện missingness ở RQ2 là phép biến đổi score riêng, không được dùng làm bằng chứng RQ1 đã kiểm tra nhánh thiếu dữ liệu.
 
 \subsection{Thiết lập RQ3}
-RQ3 dùng cụm dự đoán và mô hình dispatch đã khóa. Có ba điều kiện nguồn lực trong một seed, gồm các điều kiện nominal, constrained và surge như tên trong artifact. Phân tích chính lấy trung bình ba điều kiện trước khi so sánh theo 40 seed. Hình theo từng điều kiện chỉ mô tả, không tăng cỡ mẫu suy luận lên 120.
+RQ3 dùng cụm dự đoán và mô hình dispatch đã khóa. Có ba điều kiện nguồn lực trong một seed, gồm các điều kiện nominal, constrained và surge như tên trong tệp kết quả. Phân tích chính lấy trung bình ba điều kiện trước khi so sánh theo 40 seed. Hình theo từng điều kiện chỉ mô tả, không tăng cỡ mẫu suy luận lên 120.
 
 Metric có chiều tốt được định nghĩa rõ. Với harm/trễ hạn, thấp hơn là tốt hơn; trong bảng effect, $\Delta$ được đổi hướng để dương nghĩa là candidate tốt hơn đối chứng. Deadline-miss rate trong CSV là tỷ lệ; khi đưa vào bảng chênh lệch, nhân 100 để thành điểm phần trăm. Không gọi biến harm là số người chết hoặc thiệt hại thực tế.
 
 \subsection{Bảo toàn kết quả và phiên bản}
-Phân tích stress RQ1 dùng \texttt{rq1\_results}. Lần tái lập \texttt{rq1\_results\_v2} được phân tích riêng.
+Phân tích dưới nhiễu RQ1 dùng \texttt{rq1\_results}. Lần tái lập \texttt{rq1\_results\_v2} được phân tích riêng.
 
-Đối với mô hình ảnh, hash config và split của ba bảng hiện tại khớp file đang có. Metadata một số phiên đo ghi hash manifest khác nhau; thay đổi đóng gói manifest phải được xem cùng hash model và pipeline, không thể tuyên bố manifest hiện tại trùng mọi snapshot đo. Báo cáo giữ hash nguồn trong provenance để có thể kiểm tra sự khác biệt này.
+Đối với mô hình ảnh, hash config và split của ba bảng hiện tại khớp file đang có. Metadata một số phiên đo ghi hash manifest khác nhau; thay đổi đóng gói manifest phải được xem cùng hash model và pipeline, không thể tuyên bố manifest hiện tại trùng mọi snapshot đo. Báo cáo giữ hash nguồn trong thông tin truy xuất nguồn gốc để có thể kiểm tra sự khác biệt này.

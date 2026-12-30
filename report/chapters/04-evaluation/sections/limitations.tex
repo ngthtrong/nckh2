@@ -1,17 +1,18 @@
 \begin{samepage}
-\section{Phạm vi diễn giải kết quả}\label{sec:04-evaluation-limitations}
-\paragraph{Dữ liệu ảnh và nhãn.}
-Các mô hình ảnh được so sánh trên cùng tập kiểm thử. Việc chia tập giữ các ảnh gần trùng trong cùng một nhóm. Các mức ngập là nhãn thị giác dựa trên mốc người và phương tiện trong ảnh. Nhóm chưa đo mức đồng thuận giữa hai người gán nhãn trước khi thống nhất kết quả.
+\section{Thảo luận kết quả}\label{sec:04-evaluation-limitations}
 
-\paragraph{Văn bản và fusion.}
-Thử nghiệm tiếng Việt dùng bản dịch và nhãn AI từ CrisisMMD. Tập kiểm thử có sáu mẫu mang nhãn yêu cầu hỗ trợ, cùng thuộc một sự kiện. Khoảng tin cậy được diễn giải trong phạm vi tập này.
+\paragraph{Nhận diện từ ảnh.}
+Ứng dụng nhận diện được bốn mức ngập. Tuy nhiên, bộ dữ liệu ảnh còn ít và phép thử trên CPU mới đánh giá ảnh kiểm thử sau khi áp dụng riêng từng biến đổi nhân tạo. Đề tài sẽ bổ sung ảnh chụp ở nhiều hiện trường và trong các điều kiện khác nhau để đánh giá chất lượng nhận diện. Hệ số kappa của Cohen sẽ được dùng để đo độ đồng thuận giữa hai người gán nhãn độc lập trước khi thống nhất nhãn.
 
-\paragraph{Phạm vi mô phỏng.}
-RQ1--RQ3 dùng dữ liệu bán tổng hợp và tổng hợp. Các chỉ số về lợi ích, tổn thất và thời hạn phục vụ so sánh trong mô phỏng. Hồi quy logistic học từ 32 tổ hợp của năm dấu hiệu và nhãn tạo theo quy tắc OR.
+\paragraph{Tối ưu mô hình cho điện thoại.}
+Đề tài đã thử nghiệm cắt tỉa và lượng tử hóa để nén mô hình ảnh. Trong các cấu hình đã thử, PTQ và QAT giảm dung lượng mô hình nhưng cho chất lượng nhận diện thấp hơn mô hình gốc. Vì vậy, các bản lượng tử hóa này chưa được đưa vào ứng dụng. Hướng tiếp theo là phân tích nguyên nhân suy giảm và thử thêm các cấu hình lượng tử hóa để cải thiện chất lượng nhận diện trước khi cân nhắc tích hợp. Phiên bản cắt tỉa 5\% cũng có macro-F1 thấp hơn mô hình gốc trên tập kiểm thử. Các phép đo trên điện thoại tập trung vào chất lượng nhận diện và thời gian xử lý ảnh. Mức tiêu thụ pin cần được đánh giá riêng.
 
-\paragraph{Thiết bị và mạng.}
-Độ trễ trên CPU được đo ở lời gọi suy luận, còn phép đo trên điện thoại dùng lời gọi \texttt{classifyImage}, gồm cả xử lý ảnh. Các phép đo truyền tải dưới mạng yếu sử dụng proxy. Ảnh kiểm thử SMS ghi nhận tin SOS trên điện thoại. Tỷ lệ giao, độ trễ và việc chuyển tiếp qua cổng SMS đến máy chủ cần được đo riêng. Các phép kiểm thử dự kiến trên điện thoại được trình bày trong mục \nameref{sec:future-work}.
+\paragraph{Văn bản tiếng Việt và kết hợp ảnh--văn bản.}
+Thử nghiệm tiếng Việt dùng bản dịch và nhãn do AI gán từ CrisisMMD. Trên tập dữ liệu này, đề tài đã huấn luyện các mô hình văn bản và ảnh--văn bản, đồng thời tinh chỉnh DistilBERT. Kết quả đánh giá ngoại tuyến các mô hình văn bản và ảnh--văn bản cho thấy khả năng nhận diện yêu cầu hỗ trợ còn hạn chế. Khi cần cầu cứu gấp, việc gõ mô tả có thể làm chậm thao tác gửi. Tin nhắn viết tắt, sai chính tả hoặc thiếu thông tin cũng có thể gây khó khăn cho mô hình. Vì vậy, ứng dụng ưu tiên biểu mẫu với các dấu hiệu chọn sẵn để tính điểm khẩn cấp. Các mô hình phân tích văn bản tự do và kết hợp ảnh--văn bản chưa được đưa vào ứng dụng. Hướng phát triển là thử nghiệm thêm với UIT-VSMEC và tin nhắn cứu hộ từ Zalo, Facebook, đồng thời đánh giá khả năng dùng các mô hình này để trích xuất thông tin bổ sung từ mô tả.
 
-\paragraph{Ảnh suy giảm và tối ưu mô hình.}
-Phép thử trên CPU áp dụng riêng từng biến đổi nhân tạo lên ảnh kiểm thử. Trong các cấu hình đã đo, lượng tử hóa giảm dung lượng và làm giảm chất lượng nhận diện. Phiên bản cắt tỉa 5\% có macro-F1 thấp hơn mô hình gốc.
+\paragraph{Kiểm thử thiết bị và mạng.}
+Nhóm sinh viên tham gia thực nghiệm trên điện thoại cá nhân theo hướng dẫn có sẵn. Các sinh viên đánh giá mô hình ảnh, chụp ảnh để nhận diện mức ngập và gửi tin nhắn SOS đến số điện thoại dùng cho kiểm thử. Các phép đo truyền tải trong điều kiện 2G/3G được thực hiện bằng proxy giả lập trên máy tính. Trên điện thoại, phần kiểm thử mất kết nối chỉ kiểm tra trạng thái gửi báo cáo khi tắt mạng. Hướng tiếp theo là đo độ trễ và khả năng đồng bộ trên mạng 2G/3G thực tế, đồng thời đo tỷ lệ giao SMS, độ trễ và khả năng chuyển tiếp tin nhắn qua cổng SMS đến máy chủ.
+
+\paragraph{Phạm vi đánh giá điều phối.}
+RQ1--RQ3 đã đánh giá phân cụm, xếp hạng và điều phối trên dữ liệu bán tổng hợp và tổng hợp. Các chỉ số về lợi ích, tổn thất và thời hạn phục vụ phản ánh kết quả trong mô phỏng. Mô hình hồi quy logistic được huấn luyện trên 32 tổ hợp của năm dấu hiệu với nhãn tạo theo quy tắc OR. Hướng tiếp theo là phối hợp với chuyên gia và các đội cứu hộ để đánh giá hiệu quả của điểm ưu tiên và hệ thống điều phối trong các ca cứu hộ thực tế, đồng thời xem xét mức độ phù hợp với quy trình xác minh và phân công tại hiện trường.
 \end{samepage}

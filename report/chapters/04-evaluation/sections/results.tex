@@ -1,11 +1,11 @@
 \section{Kết quả đánh giá mô hình và thuật toán}\label{sec:04-evaluation-results}
-Kết quả gồm phân loại ảnh và tối ưu mô hình, benchmark điện thoại, khẩn cấp LR, RQ1--RQ3 và hai pilot ảnh--văn bản. Số liệu điện thoại đầy đủ ở Phụ lục~\ref{chap:supplementary}; kiểm thử chức năng và truyền tải ở Mục~\ref{sec:system-testing}.
+Kết quả gồm phân loại ảnh và tối ưu mô hình, benchmark điện thoại, khẩn cấp LR, RQ1--RQ3 và hai thử nghiệm thăm dò ảnh--văn bản. Số liệu điện thoại đầy đủ ở Phụ lục~\ref{chap:supplementary}; kiểm thử chức năng và truyền tải ở Mục~\ref{sec:system-testing}.
 
 
-Trong các bảng so sánh, \textbf{chữ đậm} đánh dấu giá trị mô tả tốt nhất của từng chỉ số trong nhóm có thể so sánh; các giá trị đồng hạng đều được in đậm. Accuracy, Precision, Recall, F1, ARI và NDCG càng cao càng tốt; lỗi, MAE/RMSE, dung lượng, độ trễ và độ biến động càng thấp càng tốt. Bảng cắt tỉa so sánh trước/sau trong cùng runtime; bảng stress so sánh các phương pháp trong từng điều kiện; bảng robustness so sánh R/L theo từng cặp chỉ số. Bảng~\ref{tab:phone-selected-runtimes} so sánh độ trễ giữa hai runtime trên cùng điện thoại. Chữ đậm không khẳng định khác biệt có ý nghĩa thống kê. Cỡ mẫu, ma trận đếm, khoảng tin cậy, đường kính cụm và $p$-value không được xếp hạng như chỉ số hiệu quả; bảng RQ3 trình bày các tương phản với đối chứng khác nhau nên giữ nguyên cách đọc theo dấu $\Delta$.
+Trong các bảng so sánh, \textbf{chữ đậm} đánh dấu giá trị mô tả tốt nhất của từng chỉ số trong nhóm có thể so sánh; các giá trị đồng hạng đều được in đậm. Accuracy, Precision, Recall, F1, ARI và NDCG càng cao càng tốt; lỗi, MAE/RMSE, dung lượng, độ trễ và độ biến động càng thấp càng tốt. Bảng cắt tỉa so sánh trước/sau trong cùng runtime; bảng thử nghiệm dưới nhiễu so sánh các phương pháp trong từng điều kiện; bảng độ bền vững so sánh R/L theo từng cặp chỉ số. Bảng~\ref{tab:phone-selected-runtimes} so sánh độ trễ giữa hai runtime trên cùng điện thoại. Chữ đậm không khẳng định khác biệt có ý nghĩa thống kê. Cỡ mẫu, ma trận đếm, khoảng tin cậy, đường kính cụm và $p$-value không được xếp hạng như chỉ số hiệu quả; bảng RQ3 trình bày các tương phản với đối chứng khác nhau nên giữ nguyên cách đọc theo dấu $\Delta$.
 
 \subsection{Chất lượng phân loại ảnh FP32}
-Model mới được dùng cho các hình phân loại là MobileNetV3-Large với seed 1024. Trên 256 ảnh test, artifact ghi Accuracy \NewImageAccuracy\%, macro-F1 \NewImageMacroFOne\% và balanced accuracy 73.87\%. Bảng~\ref{tab:confusion} và \ref{tab:image-classes} đã được tính đối chiếu từ ma trận với JSON metric của chính model này.
+Model mới được dùng cho các hình phân loại là MobileNetV3-Large với seed 1024. Trên 256 ảnh test, tệp kết quả ghi Accuracy \NewImageAccuracy\%, macro-F1 \NewImageMacroFOne\% và balanced accuracy 73.87\%. Bảng~\ref{tab:confusion} và \ref{tab:image-classes} đã được tính đối chiếu từ ma trận với JSON metric của chính model này.
 
 \input{generated/tables/confusion}
 
@@ -40,7 +40,7 @@ Trong hình, T là nhãn thật, P là dự đoán, conf là xác suất lớp d
 
 \subsection{Confidence và chính sách gửi metadata}
 Các phân tích confidence dưới đây thuộc benchmark FP32 seed \BenchmarkSeed{} và dùng CSV dự đoán đi kèm. ECE của phiên benchmark là \ImageECE{} và Brier \ImageBrier{}.
-Hình~\ref{fig:confidence-calibration} được tính từ dự đoán FP32 trên 256 ảnh test với bin rộng 0.1. Đường reliability so sánh confidence trung bình với tỷ lệ đúng trong mỗi bin; biểu đồ số mẫu cho biết một điểm trên đường có bao nhiêu quan sát. Đây là phép mô tả trên split hiện tại, không phải kết quả đã hiệu chuẩn lại mô hình. Giá trị ECE nêu trên được lấy theo cấu hình artifact gốc, không tính lại ECE từ các bin minh họa này.
+Hình~\ref{fig:confidence-calibration} được tính từ dự đoán FP32 trên 256 ảnh test với bin rộng 0.1. Đường reliability so sánh confidence trung bình với tỷ lệ đúng trong mỗi bin; biểu đồ số mẫu cho biết một điểm trên đường có bao nhiêu quan sát. Đây là phép mô tả trên split hiện tại, không phải kết quả đã hiệu chuẩn lại mô hình. Giá trị ECE nêu trên được lấy theo cấu hình tệp kết quả gốc, không tính lại ECE từ các bin minh họa này.
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{confidence-calibration.pdf}
@@ -96,7 +96,7 @@ PTE có P50 từ 34.40 đến 90.89 ms và P95 từ 103.34 đến 202.81 ms trê
 Các phép đo bao gồm giải mã, tiền xử lý và suy luận trong \texttt{classifyImage}, không bao gồm đọc ảnh package hay truyền báo cáo tới server. Mỗi cấu hình có một phiên đo, các runtime chạy ở thời điểm khác nhau. Trên Redmi Note 13, ONNX seed 1024 cắt tỉa có P50 239.02 ms, cao hơn mô hình gốc 175.08 ms.
 
 \paragraph{Kết luận lựa chọn.}
-Trong phạm vi bộ benchmark đã thực hiện, phương án được ưu tiên cho bước triển khai nguyên mẫu tiếp theo là \textbf{MobileNetV3-Large seed 1024, cắt tỉa có cấu trúc, chạy ExecuTorch/PTE}. Lựa chọn dựa trên macro-F1 trung bình cao nhất, Recall high cao nhất, MAE nhỏ nhất trong bốn phương án, cùng độ trễ PTE thấp hơn ONNX trên từng máy đã thử. Vẫn giữ baseline 1024 để đối chiếu đánh đổi Precision high, RMSE và lỗi nặng. Đây là lựa chọn sau khi xem kết quả test; cần bộ ảnh camera độc lập và phép đo lặp để xác nhận chất lượng sau lựa chọn, không điều chỉnh ngưỡng confidence từ chính tập test. Kết luận này không xác nhận APK triển khai hiện tại đã thay model, không thay thế kiểm thử E2E Android và không suy ra hiệu quả cứu hộ ngoài thực địa.
+Trong phạm vi bộ benchmark đã thực hiện, phương án được ưu tiên cho bước triển khai nguyên mẫu là \textbf{MobileNetV3-Large seed 1024, cắt tỉa có cấu trúc, chạy ExecuTorch/PTE}. Lựa chọn dựa trên macro-F1 trung bình cao nhất, Recall high cao nhất, MAE nhỏ nhất trong bốn phương án, cùng độ trễ PTE thấp hơn ONNX trên từng máy đã thử. Vẫn giữ baseline 1024 để đối chiếu đánh đổi Precision high, RMSE và lỗi nặng. Đây là lựa chọn sau khi xem kết quả test; cần bộ ảnh camera độc lập và phép đo lặp để xác nhận chất lượng sau lựa chọn, không điều chỉnh ngưỡng confidence từ chính tập test. Kết luận này không xác nhận APK triển khai hiện tại đã thay model, không thay thế kiểm thử E2E Android và không suy ra hiệu quả cứu hộ ngoài thực địa.
 
 \subsection{Benchmark lượng tử hóa và nén mô hình}
 Bảng~\ref{tab:fp32_ptq_qat} đối chiếu các chỉ số chất lượng, kích thước tệp và độ trễ giữa mô hình gốc FP32 và các phương án tối ưu hóa lượng tử hóa (PTQ và QAT).
@@ -105,7 +105,7 @@ Bảng~\ref{tab:fp32_ptq_qat} đối chiếu các chỉ số chất lượng, k�
 
 PTQ INT8 đạt Accuracy \PTQAccuracy\%, với đồng thuận top-1 FP32--PTQ là \PTQAgreement\%. Bảng~\ref{tab:fp32_ptq_qat} trình bày đồng thời dung lượng, chất lượng và trung vị độ trễ để đánh giá đánh đổi với FP32 trên cùng tập test.
 
-Các thời gian trong bảng thuộc cùng phiên đo FP32/PTQ/QAT. Artifact lượng tử hóa riêng có thể có trung vị khác vì phiên đo khác; báo cáo không chọn số thuận lợi ở phiên khác để khẳng định INT8 luôn nhanh hơn. Lợi ích tốc độ cần được kiểm tra trên runtime và phần cứng triển khai.
+Các thời gian trong bảng thuộc cùng phiên đo FP32/PTQ/QAT. Tệp kết quả lượng tử hóa riêng có thể có trung vị khác vì phiên đo khác; báo cáo không chọn số thuận lợi ở phiên khác để khẳng định INT8 luôn nhanh hơn. Lợi ích tốc độ cần được kiểm tra trên runtime và phần cứng triển khai.
 
 Theo summary đã chọn, QAT INT8 đạt Accuracy \QATAccuracy\%, macro-F1 \QATMacroFOne\% và \QATCriticalCount{} lỗi nặng. Độ trễ được đối chiếu với hai phương án còn lại trong cùng bảng. Kết quả đặc trưng cho checkpoint và quy trình đã lưu; không suy ra QAT nói chung luôn tốt hơn hoặc kém hơn các phương pháp khác.
 
@@ -115,7 +115,7 @@ Theo summary đã chọn, QAT INT8 đạt Accuracy \QATAccuracy\%, macro-F1 \QAT
 
 \input{generated/tables/pruning_st}
 
-Benchmark seed \PruningSeed{} đối chiếu mô hình gốc và cắt tỉa trên cùng test split ở ba định dạng. Artifact ghi số tham số từ \PruningParametersBefore{} xuống \PruningParametersAfter{}, giảm \PruningParameterReduction\%. Mức cắt tỉa này chỉ loại bỏ một phần nhỏ số tham số. Bảng~\ref{tab:pruning_st} giữ riêng Accuracy, macro-F1, lỗi nặng, dung lượng và trung vị độ trễ của từng phương án, tránh thay đổi một chỉ số tổng hợp che khuất các đánh đổi còn lại.
+Benchmark seed \PruningSeed{} đối chiếu mô hình gốc và cắt tỉa trên cùng test split ở ba định dạng. Tệp kết quả ghi số tham số từ \PruningParametersBefore{} xuống \PruningParametersAfter{}, giảm \PruningParameterReduction\%. Mức cắt tỉa này chỉ loại bỏ một phần nhỏ số tham số. Bảng~\ref{tab:pruning_st} giữ riêng Accuracy, macro-F1, lỗi nặng, dung lượng và trung vị độ trễ của từng phương án, tránh thay đổi một chỉ số tổng hợp che khuất các đánh đổi còn lại.
 
 Model cắt tỉa đạt Accuracy \PruningAccuracy\% và macro-F1 \PruningMacroFOne\%, nhưng có \PruningCriticalCount{} lỗi nặng so với 3 lỗi của model gốc. Đồng thuận top-1 giữa PTH gốc và cắt tỉa là \PruningAgreement\%. Mức tăng chỉ số tổng hợp đi kèm các ảnh chuyển từ đúng sang sai và ngược lại; cần xem từng lớp và disagreement để đánh giá đánh đổi.
 
@@ -135,7 +135,7 @@ Hình~\ref{fig:compression-tradeoffs} đặt dung lượng, accuracy và độ t
 \input{chapters/04-evaluation/sections/local-image-update}
 
 \subsection{Ảnh suy giảm nhân tạo: đánh giá ONNX trên CPU}\label{sec:image-quality-cpu-results}
-Bảng~\ref{tab:image-quality-cpu} trình bày đủ chín điều kiện của phép bổ sung ở Mục~\ref{sec:image-quality-cpu-setup}. Clean parity đạt đồng thuận top-1 100\% với artifact ONNX cắt tỉa lịch sử; sai khác xác suất lớn nhất xấp xỉ $8.34\times10^{-7}$, trong ngưỡng kiểm tra đã khóa. Accuracy clean là \QualityCleanAccuracy\%, macro-F1 \QualityCleanMacroFOne\% và recall high \QualityCleanHighRecall\%; đây là model cắt tỉa, khác FP32 gốc ở phần đầu chương.
+Bảng~\ref{tab:image-quality-cpu} trình bày đủ chín điều kiện của phép bổ sung ở Mục~\ref{sec:image-quality-cpu-setup}. Clean parity đạt đồng thuận top-1 100\% với tệp kết quả ONNX cắt tỉa lịch sử; sai khác xác suất lớn nhất xấp xỉ $8.34\times10^{-7}$, trong ngưỡng kiểm tra đã khóa. Accuracy clean là \QualityCleanAccuracy\%, macro-F1 \QualityCleanMacroFOne\% và recall high \QualityCleanHighRecall\%; đây là model cắt tỉa, khác FP32 gốc ở phần đầu chương.
 
 \input{generated/tables/image-quality-cpu}
 
@@ -150,45 +150,47 @@ JSON v5 ghi fidelity trên 32 trạng thái tại threshold 0.5 bằng 1.0. Bả
 
 Sanity 10 vòng giữ một số profile dương để kiểm tra khả năng dự đoán trạng thái chưa có trong train của vòng đó. Có vòng recall 0.75 hoặc 0.667, nên không nên diễn giải kết quả toàn bảng là tổng quát hoàn hảo khi huấn luyện thiếu profile. Đây là kiểm tra kỹ thuật trong không gian tổng hợp hữu hạn. Mô hình không được đánh giá trên người bệnh, tin nhắn tự do hoặc dữ liệu điều phối thực.
 
-Ứng dụng đã có chức năng nạp mô hình và tính điểm LR từ các dấu hiệu khẩn cấp được người dùng lựa chọn. Ứng dụng gửi \texttt{E\_i} và backend lưu payload, nhưng adapter chưa đọc điểm này: \texttt{ReportV2.E} lấy từ \texttt{urgency} hoặc từ khóa trong mô tả. Mô hình LR dùng đầu vào có cấu trúc từ biểu mẫu.
+Ứng dụng đã có chức năng nạp mô hình và tính điểm LR từ các dấu hiệu khẩn cấp được người dùng lựa chọn. Ứng dụng gửi \texttt{E\_i} cùng báo cáo; backend lưu payload và adapter ưu tiên dùng điểm này cho \texttt{ReportV2.E} khi phân cụm, xếp hạng. Chỉ khi không đọc được \texttt{E\_i} hợp lệ, adapter mới dùng \texttt{urgency}; nếu không có trường \texttt{urgency} thì dò từ khóa trong mô tả. Mô hình LR dùng đầu vào có cấu trúc từ biểu mẫu.
 
 \subsection{RQ1: chất lượng phân cụm cơ sở}\label{sec:rq1-discussion}
-RQ1 hỏi liệu đồ thị dùng cổng tích không gian có cải thiện chất lượng phân cụm và độ bền so với các đối chứng hay không. Phép so sánh cơ sở dưới đây dùng các cấu hình được chọn độc lập trên calibration; phần stress tiếp theo giữ nguyên cấu hình để khảo sát nhiễu và multiplicity.
+RQ1 hỏi liệu đồ thị dùng cổng tích không gian có cải thiện chất lượng phân cụm và độ bền so với các đối chứng hay không. Phép so sánh cơ sở dưới đây dùng các cấu hình được chọn độc lập trên calibration; phần thử nghiệm dưới nhiễu tiếp theo giữ nguyên cấu hình để khảo sát nhiễu và số lần nhân bản.
 
 \input{generated/tables/rq1-benchmark}
 Hình~\ref{fig:rq1-baselines} đối chiếu ARI và khoảng tin cậy 95\% giữa năm biến thể đồ thị trên 40 run test.
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{rq1-graph-baselines.pdf}
-\caption{ARI và CI 95\% của năm biến thể đồ thị trên 40 run test RQ1}
+\caption{ARI và CI 95\% của năm biến thể đồ thị trên 40 run test RQ1; vẽ lại từ kết quả của Nguyen và cộng sự~\citep{nguyen2026floodrescue}}
 \label{fig:rq1-baselines}
 \end{figure}
 Additive Louvain có ARI trung bình 0.9191, cao nhất bảng; Product Louvain là 0.9072. Product trừ Additive được chọn độc lập có hiệu trung bình $-0.01184$, CI bootstrap 95\% chưa hiệu chỉnh $[-0.02257;-0.00240]$, với 9 run thắng, 19 hòa và 12 thua. Kiểm định Wilcoxon cho $p=0.0987$ trước và $p=0.2560$ sau hiệu chỉnh Holm. Kết quả không xác lập ưu thế thành phần tích.
 
 So với Additive khớp mật độ, Product có hiệu $+0.00989$, CI $[-0.00100;0.02082]$ và $p_{\mathrm{Holm}}=0.2560$. Hai pipeline có retained-edge fraction xấp xỉ 0.03011 và 0.03021, mean degree 9.90 và 9.94. Đây là diagnostic giảm chênh lệch mật độ, không xác định tác động nhân quả của operator, vì trọng số và thành viên cạnh vẫn khác.
 
-Product Leiden có ARI 0.9165; phép so sánh với Product Louvain sau Holm có $p=0.1120$. Các kết quả cho thấy cần đánh giá cả cấu hình đồ thị và bộ phát hiện cộng đồng. Các baseline mật độ thấp hơn trong bundle này không chứng minh chúng kém trong mọi môi trường hoặc mọi cách chuẩn hóa đặc trưng.
+Product Leiden có ARI 0.9165; phép so sánh với Product Louvain sau Holm có $p=0.1120$. Các kết quả cho thấy cần đánh giá cả cấu hình đồ thị và bộ phát hiện cộng đồng. Các baseline mật độ thấp hơn trong bộ kết quả này không chứng minh chúng kém trong mọi môi trường hoặc mọi cách chuẩn hóa đặc trưng.
 
 Một phát hiện vận hành là Product có fake absorption và fake rejection đều bằng không, nhưng false-destination rate 16.49\%. Tin giả không hòa vào điểm thật nhưng tạo điểm đến giả riêng. Vì thế, tỷ lệ hấp thụ bằng không không được gọi là chống tin giả hiệu quả. Nếu scheduler coi các cụm giả là điểm cần đi, chúng vẫn tiêu tốn nguồn lực.
 
-\paragraph{Cơ chế khả dĩ và điều kiện áp dụng.} Cổng Product hạn chế trọng số cạnh xa, chưa bảo đảm phân hoạch đúng hơn. Sau quantile và top-$K$, Additive có thể giữ cạnh khác và phù hợp generator hơn. Khớp mật độ chỉ gần bằng tổng mức làm thưa, chưa khớp từng cạnh, phân bố trọng số hay nghiệm Louvain. Bản sao có thể đổi quantile và cạnh tranh láng giềng. Các cơ chế này phù hợp với thiết kế và kết quả stress nhưng chưa được cô lập bằng ablation; kết luận giới hạn ở 40 run test của Generator 3.0.
+\paragraph{Cơ chế khả dĩ và điều kiện áp dụng.} Cổng Product hạn chế trọng số cạnh xa, chưa bảo đảm phân hoạch đúng hơn. Sau quantile và top-$K$, Additive có thể giữ cạnh khác và phù hợp generator hơn. Khớp mật độ chỉ gần bằng tổng mức làm thưa, chưa khớp từng cạnh, phân bố trọng số hay nghiệm Louvain. Trong pipeline RQ1 lịch sử chưa khử bản sao trước đồ thị, bản sao có thể đổi quantile và cạnh tranh láng giềng. Các cơ chế này phù hợp với thiết kế và kết quả thử nghiệm dưới nhiễu nhưng chưa được cô lập bằng ablation; kết luận giới hạn ở 40 run test của Generator 3.0.
 
-\paragraph{Trả lời RQ1.} Chưa xác lập Product cải thiện chất lượng chung so với Additive được chọn độc lập. ARI và hiệu trung bình nghiêng về Additive trong bundle này; $p_{\mathrm{Holm}}>0.05$ không chứng minh hai phương pháp tương đương. So sánh khớp mật độ và Leiden cũng chưa xác nhận ưu thế chung của Product Louvain.
+\paragraph{Trả lời RQ1.} Chưa xác lập Product cải thiện chất lượng chung so với Additive được chọn độc lập. ARI và hiệu trung bình nghiêng về Additive trong bộ kết quả này; $p_{\mathrm{Holm}}>0.05$ không chứng minh hai phương pháp tương đương. So sánh khớp mật độ và Leiden cũng chưa xác nhận ưu thế chung của Product Louvain.
 
 \subsection{RQ1: độ nhạy dưới nhiễu và bản sao}
+
+Các kết quả dưới đây được giữ theo pipeline nghiên cứu lịch sử: dữ liệu sau nhân bản được đưa trực tiếp vào tính tương đồng, quantile, top-$K$ và phân cụm, chưa khử bản sao exact trước đồ thị. Backend hiện tại đã bổ sung bước khử này và giữ ánh xạ ID gốc; kiểm hồi quy ở Mục~\ref{sec:software-revision-checks} không thay thế một lần chạy lại toàn bộ benchmark RQ1.
 
 \input{generated/tables/rq1-stress}
 Hình~\ref{fig:rq1-stress-report} biểu diễn thay đổi ARI so với đối chứng trong từng điều kiện nhiễu.
 
 \begin{figure}[H]\centering
 \includegraphics[width=.97\textwidth]{../paper/figures/rq1_stress_delta_ari.pdf}
-\caption{Thay đổi ARI trong từng phương pháp so với đối chứng, 40 run test RQ1}
+\caption{Thay đổi ARI so với đối chứng trên pipeline RQ1 lịch sử chưa khử bản sao trước đồ thị, 40 run test; nguồn: Nguyen và cộng sự~\citep{nguyen2026floodrescue}}
 \label{fig:rq1-stress-report}
 \end{figure}
 
-Các mức nhiễu tọa độ và thời gian được thử đều làm ARI trung bình giảm. Không phương pháp nào đứng đầu ở mọi điều kiện. Bản sao hai lần làm ARI của bốn biến thể đồ thị tăng nhẹ, nhưng năm lần làm trung bình về khoảng 0.30. Geo-time DBSCAN giữ mức đối chứng thấp hơn khi chỉ thay multiplicity exact.
+Trong pipeline lịch sử này, các mức nhiễu tọa độ và thời gian được thử đều làm ARI trung bình giảm. Không phương pháp nào đứng đầu ở mọi điều kiện. Bản sao hai lần làm ARI của bốn biến thể đồ thị tăng nhẹ, nhưng năm lần làm trung bình về khoảng 0.30; riêng Product Louvain giảm từ 0.9072 xuống 0.2964 khi đánh giá trên các báo cáo gốc. Đây không phải kết quả của backend hiện tại đã khử bản sao trước đồ thị. Geo-time DBSCAN giữ mức đối chứng thấp hơn khi chỉ thay số lần nhân bản exact.
 
-Với Product Louvain, thay đổi năm lần là $-0.6108$, CI ghép cặp chưa hiệu chỉnh $[-0.6318;-0.5881]$. Hai multiplicity được thử cho thấy đáp ứng không đơn điệu, không xác định một ngưỡng sụp đổ chính xác và không chứng minh thêm bản sao có lợi. Quantile và cạnh top-$K$ là các cơ chế có thể liên quan, nhưng protocol chưa cô lập nguyên nhân.
+Với Product Louvain, thay đổi năm lần là $-0.6108$, CI ghép cặp chưa hiệu chỉnh $[-0.6318;-0.5881]$. Hai mức nhân bản được thử cho thấy đáp ứng không đơn điệu, không xác định một ngưỡng sụp đổ chính xác và không chứng minh thêm bản sao có lợi. Quantile và cạnh top-$K$ là các cơ chế có thể liên quan, nhưng protocol chưa cô lập nguyên nhân.
 
 Lần chạy độc lập không gộp chỉ làm một số tổng hợp ở điều kiện hai lần khác nhẹ; kết luận GPS, timestamp và năm lần được giữ theo audit. Quan trọng hơn, thất bại ở phân cụm cùng tồn tại với bất biến sao chép của score khi grouping cố định. Hai phát biểu áp dụng hai tầng khác nhau.
 
@@ -200,14 +202,14 @@ Hình~\ref{fig:rq2-alignment} đối chiếu mức phù hợp của các cách x
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{rq2-alignment.pdf}
-\caption{Mức phù hợp xếp hạng với lợi ích mô phỏng trong điều kiện oracle grouping}
+\caption{Mức phù hợp xếp hạng với lợi ích mô phỏng trong điều kiện oracle grouping; vẽ lại từ kết quả của Nguyen và cộng sự~\citep{nguyen2026floodrescue}}
 \label{fig:rq2-alignment}
 \end{figure}
-Điểm có chặn đạt NDCG@5 0.6669, CI 95\% $[0.6306;0.7018]$. Spearman trung bình $-0.0304$ với CI $[-0.1165;0.0549]$, overlap top-5 bằng 0.285 với CI $[0.2349;0.3400]$. NDCG@5 cao hơn legacy khoảng 0.0121 nhưng tương phản sau Holm không có ý nghĩa theo artifact.
+Điểm có chặn đạt NDCG@5 0.6669, CI 95\% $[0.6306;0.7018]$. Spearman trung bình $-0.0304$ với CI $[-0.1165;0.0549]$, overlap top-5 bằng 0.285 với CI $[0.2349;0.3400]$. NDCG@5 cao hơn legacy khoảng 0.0121 nhưng tương phản sau Holm không có ý nghĩa theo tệp kết quả.
 
 Ước lượng điểm của phương pháp có chặn còn thấp hơn chỉ số người (0.6709) và ngẫu nhiên (0.6763). Những chênh lệch điểm này không tự chứng minh khác biệt thống kê. Vì grouping oracle đã loại lỗi phân cụm khỏi điều kiện RQ2, sự phù hợp yếu không thể quy hoàn toàn cho phân hoạch sai.
 
-\paragraph{Diễn giải phù hợp và ổn định.} Cực đại trong họ bằng chứng khiến bản sao exact không tăng thêm đóng góp khi nhóm và $Q_i$ đã khóa; đó là cơ chế toán học cho bất biến hẹp. Nhưng việc bão hòa số người, dùng cực đại severity và tăng điểm theo yếu thế không được tối ưu trực tiếp cho lợi ích evaluator. Vì thế, một thứ tự có thể rất ổn định nhưng vẫn không xếp đúng nhu cầu do generator quy định. Chiến dịch phối hợp dùng nhiều payload khác nhau còn có thể làm tăng củng cố/confidence, vượt ngoài điều kiện bản sao exact. Đây là cách giải thích phù hợp với cấu trúc score và các kết quả stress, chưa phải bằng chứng xác nhận hệ số chính sách hoặc nguyên nhân duy nhất của alignment yếu.
+\paragraph{Diễn giải phù hợp và ổn định.} Cực đại trong họ bằng chứng khiến bản sao exact không tăng thêm đóng góp khi nhóm và $Q_i$ đã khóa; đó là cơ chế toán học cho bất biến hẹp. Nhưng việc bão hòa số người, dùng cực đại severity và tăng điểm theo yếu thế không được tối ưu trực tiếp cho lợi ích evaluator. Vì thế, một thứ tự có thể rất ổn định nhưng vẫn không xếp đúng nhu cầu do generator quy định. Chiến dịch phối hợp dùng nhiều payload khác nhau còn có thể làm tăng củng cố/confidence, vượt ngoài điều kiện bản sao exact. Đây là cách giải thích phù hợp với cấu trúc score và các kết quả thử nghiệm dưới nhiễu, chưa phải bằng chứng xác nhận hệ số chính sách hoặc nguyên nhân duy nhất của alignment yếu.
 
 \paragraph{Đối chiếu thống kê RQ2.} Tính lại từ bảng đã lưu cho cùng hiệu trung bình, khoảng tin cậy và so sánh NDCG chính. Ba giá trị $p$ gốc của kiểm định Spearman và năm giá trị sau hiệu chỉnh Holm khác với lần chạy ban đầu. Khi áp dụng hiệu chỉnh Holm trực tiếp lên các giá trị $p$ gốc đã lưu, cả 15 giá trị Holm của nhóm so sánh xếp hạng đều khớp. Kết luận về mức phù hợp của thứ tự ưu tiên với lợi ích mô phỏng dựa trên các so sánh NDCG.
 
@@ -218,19 +220,19 @@ Hình~\ref{fig:rq2-robustness} tổng hợp độ biến động xếp hạng d�
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{rq2-robustness.pdf}
-\caption{Năm điều kiện RQ2 cho thấy bất biến exact và các giới hạn trước khai báo tăng/phối hợp}
+\caption{Năm điều kiện RQ2 cho thấy bất biến exact và các giới hạn trước khai báo tăng/phối hợp; vẽ lại từ kết quả của Nguyen và cộng sự~\citep{nguyen2026floodrescue}}
 \label{fig:rq2-robustness}
 \end{figure}
 Sao chép exact 2, 5 và 10 lần tạo priority drift bằng không cho score có chặn khi nhóm bằng chứng và đầu vào cố định. Legacy có drift lần lượt 0.0026; 0.0086 và 0.0148. Điều này hỗ trợ thuộc tính bất biến đã nêu, với đúng điều kiện kiểm tra.
 
-Các perturbation gần trùng, mâu thuẫn $F/E$, missingness và tăng $F$ dưới confidence thấp thường cho score có chặn drift nhỏ hơn legacy. Tuy nhiên, với tăng $N$ confidence thấp, drift có chặn là 0.0696 so với 0.0140; với tăng $V$ là 0.0758 so với 0.0074. Các kết quả này được giữ như hạn chế thay vì chỉ trình bày bản sao exact.
+Các phép biến đổi gần trùng, mâu thuẫn $F/E$, missingness và tăng $F$ dưới confidence thấp thường cho score có chặn drift nhỏ hơn legacy. Tuy nhiên, với tăng $N$ confidence thấp, drift có chặn là 0.0696 so với 0.0140; với tăng $V$ là 0.0758 so với 0.0074. Các kết quả này được giữ như hạn chế thay vì chỉ trình bày bản sao exact.
 
-Chiến dịch phối hợp confidence cao tạo drift 0.1688 cho score có chặn, 0.0309 cho legacy và false-priority lift 0.8828. Hiệu drift khoảng 0.1379 có $p_{\mathrm{Holm}}\approx9.1\times10^{-12}$ theo artifact. Có chặn và chống multiplicity exact không bảo đảm nguồn tin đúng, và chính các payload phối hợp khác nhau có thể vượt qua cơ chế đếm củng cố.
+Chiến dịch phối hợp confidence cao tạo drift 0.1688 cho score có chặn, 0.0309 cho legacy và false-priority lift 0.8828. Hiệu drift khoảng 0.1379 có $p_{\mathrm{Holm}}\approx9.1\times10^{-12}$ theo tệp kết quả. Có chặn và chống số lần nhân bản exact không bảo đảm nguồn tin đúng, và chính các payload phối hợp khác nhau có thể vượt qua cơ chế đếm củng cố.
 
 \subsection{RQ2: độ nhạy các hệ số xếp hạng}\label{sec:rq2-sensitivity-results}
 
 \input{generated/tables/rq2-sensitivity}
-Phân tích hằng số one-at-a-time có 21 cấu hình trên 40 seed (840 quan sát seed/cấu hình). Span NDCG@5 trung bình đều dưới 0.01, lớn nhất khoảng 0.00546 khi thay trọng số $\omega_F$. Ổn định cục bộ này cùng tồn tại với alignment yếu; không chứng minh các hằng số đã có giá trị chính sách hoặc kết quả giữ nguyên ngoài miền perturbation.
+Phân tích hằng số one-at-a-time có 21 cấu hình trên 40 seed (840 quan sát seed/cấu hình). Span NDCG@5 trung bình đều dưới 0.01, lớn nhất khoảng 0.00546 khi thay trọng số $\omega_F$. Ổn định cục bộ này cùng tồn tại với alignment yếu; không chứng minh các hằng số đã có giá trị chính sách hoặc kết quả giữ nguyên ngoài miền phép biến đổi.
 
 \paragraph{Trả lời RQ2.} Bằng chứng hỗ trợ bất biến bản sao exact khi grouping cố định; không hỗ trợ độ bền trước mọi phối hợp và chưa xác lập lợi ích xếp hạng chung so với các đối chứng. Độ nhạy nhỏ trong miền hệ số đã thử không xác nhận chính sách ưu tiên ngoài thực địa.
 
@@ -247,7 +249,7 @@ Hình~\ref{fig:rq3-conditions-report} trình bày kết quả mô tả theo từ
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{../paper/figures/rq3_dispatch_conditions.pdf}
-\caption{Trung bình mô tả theo điều kiện nguồn lực trên phân hoạch Product}
+\caption{Trung bình mô tả theo điều kiện nguồn lực trên phân hoạch Product; nguồn: Nguyen và cộng sự~\citep{nguyen2026floodrescue}}
 \label{fig:rq3-conditions-report}
 \end{figure}
 
@@ -255,7 +257,7 @@ Gần nhất trước có harm và trễ hạn trung bình thấp hơn trong m�
 
 Một cụm bị gộp sai có thể dẫn scheduler tới đại diện không phù hợp; cụm bị tách có thể tạo nhiều điểm đến cho cùng sự kiện. Ngay cả khi phân hoạch đúng, ưu tiên nhu cầu cao nhưng ở xa có thể làm các điểm gần vượt deadline trong mô hình nguồn lực hữu hạn. Do đó, chất lượng phân cụm, giá trị score và quy tắc lập lịch phải được đọc cùng nhau. So sánh hiện có cho thấy pipeline được chọn chưa đạt lợi ích chung mong đợi; chưa phân rã được phần tổn thất do từng cơ chế và không biến đơn vị harm quy ước thành thiệt hại hay số người trong thực tế.
 
-\paragraph{Trả lời RQ3.} Sai phân hoạch có hệ quả bất lợi trong các phép so sánh đã thử; revised priority chưa xác lập lợi ích chung so với legacy và thua nearest-first về harm/trễ hạn trong bundle này. Chi phí đi lại và ràng buộc lịch là cơ chế khả dĩ để nghiên cứu tiếp, chưa phải chẩn đoán nhân quả đã được thực nghiệm xác nhận.
+\paragraph{Trả lời RQ3.} Sai phân hoạch có hệ quả bất lợi trong các phép so sánh đã thử; revised priority chưa xác lập lợi ích chung so với legacy và thua nearest-first về harm/trễ hạn trong bộ kết quả này. Chi phí đi lại và ràng buộc lịch là cơ chế khả dĩ để nghiên cứu tiếp, chưa phải chẩn đoán nhân quả đã được thực nghiệm xác nhận.
 
 \input{chapters/04-evaluation/sections/multimodal-pilot}
 \input{chapters/04-evaluation/sections/vi-silver-pilot}
@@ -273,6 +275,6 @@ RQ3 & Phân hoạch và chính sách dẫn tới hệ quả harm/trễ hạn kh�
 \bottomrule
 \end{longtable}
 
-Các kết quả cho thấy cần đánh giá riêng ba dạng chất lượng: đúng biểu diễn tại thiết bị, đúng liên kết sự kiện và phù hợp quyết định điều phối. FP32 có parity tốt giữa runtime nhưng vẫn nhầm lớp; score có invariance exact nhưng alignment yếu; Product có chặn cạnh nhưng nhạy multiplicity. Không có một chỉ số đơn lẻ thay thế được các tầng còn lại.
+Các kết quả cho thấy cần đánh giá riêng ba dạng chất lượng: đúng biểu diễn tại thiết bị, đúng liên kết sự kiện và phù hợp quyết định điều phối. FP32 có parity tốt giữa runtime nhưng vẫn nhầm lớp; score có invariance exact nhưng alignment yếu; Product có chặn cạnh nhưng nhạy số lần nhân bản. Không có một chỉ số đơn lẻ thay thế được các tầng còn lại.
 
 Mức hoàn thành phần mềm tạo một nền tảng thử nghiệm có thể trình diễn và kiểm tra việc tuân thủ quy tắc trao đổi dữ liệu. Phần nghiên cứu thuật toán cung cấp các giới hạn toán học và kết quả âm có ích cho cải tiến. Khả năng ứng dụng được phát biểu ở mức nguyên mẫu hỗ trợ quyết định; hiệu quả cứu hộ ngoài thực tế còn cần dữ liệu độc lập, chuyên gia và thử nghiệm thiết bị/hạ tầng.

@@ -2,30 +2,45 @@
 \FormIndented{Project code: \ProjectCode}
 \FormIndented{Project title: \ProjectTitleEnglish}
 \FormIndented{Project coordinator: \PrincipalName}
-\FormIndented{Implementing institution: \PrincipalUnit}
+\FormIndented{Class: DI2396F1, Cohort 49.}
+\FormIndented{Implementing institution: College of Information and Communication Technology, Can Tho University.}
+\FormIndented{Year of study: \PrincipalYear\qquad Program duration: \TrainingYears{} years.}
+\FormIndented{Supervisor: \SupervisorName}
 \FormIndented{Duration: \ProjectPeriodEnglish{} (six months).}
 
 \FormSection{2. Objective(s):}
-Develop mobile AI to support flood-rescue reporting, analysis and decisions under unstable networks, with the long-term aim of reducing harm to people and property.
+Develop a system that receives, analyzes and consolidates flood-rescue reports under unstable connectivity. The system recognizes flood levels on phones and organizes requests on a map to support verification, prioritization and dispatch.
 
 \FormSection{3. Creativeness and innovativeness:}
-The prototype combines on-device image inference, adaptive transmission and map-based clustering by location, time and report content.
+The project proposes an integrated approach combining multimodal data analysis, Edge AI and intelligent rescue-event clustering within a unified system.
+
+Instead of relying entirely on centralized server processing, the proposed system aims to perform AI inference directly on mobile devices using optimized lightweight deep learning models, thereby reducing computational requirements and the transmission of large data files.
+
+Furthermore, the integration of location, time and rescue information for identifying and grouping related events is intended to reduce duplicate reports and support visualization of rescue situations on a digital map.
 
 \FormSection{4. Research results:}
-On 256 test images, the seed-1024 baseline reached \NewImageAccuracy{}\% accuracy and \NewImageMacroFOne{}\% macro-F1, with three critical errors. Historical pruning reached \PruningAccuracy{}\% accuracy (McNemar \(p=0.1173\)). A 5/10/20\% validation grid selected 5\%; test macro-F1 fell to \LocalPrunedFOne{}\%. Benchmarks covered 32 configurations on four phones. The CPU image tests used artificial degradations.
+The project developed a mobile app that recognizes four flood levels, a server that receives reports and a website for managing rescue information. It also trained and evaluated text and image--text models.
 
-Offline, English CrisisMMD text/fusion macro-F1 was \MMTextFOne{}\%/\MMFusionFOne{}\%. The Vietnamese translation and AI-label pilot used \VISilverTrainN/\VISilverDevN/\VISilverTestN{} train/dev/test pairs. Fusion reached \VISilverFusionFOne{}\% macro-F1 and \VISilverFusionRecall{}\% request recall. DistilBERT fine-tuning averaged \VISilverFineFOne{}\% macro-F1 over three seeds. Neither pilot established a fusion advantage.
+\textbf{AI models.} On 256 test images, MobileNetV3-Large with seed 1024 achieved \NewImageAccuracy{}\% accuracy and \NewImageMacroFOne{}\% macro-F1. Pruning at a target rate of 1\% reduced the parameter count by \PruningParameterReduction{}\% and yielded \PruningAccuracy{}\% accuracy and \PruningMacroFOne{}\% macro-F1. The exact McNemar test gave \(p = 0.1173\). The 5\%, 10\% and 20\% pruning targets reduced parameter counts by 8.70\%, 16.04\% and 30.25\%, with validation macro-F1 scores of 74.46\%, 70.17\% and 65.30\%, respectively. The 5\% variant was selected based on validation performance and achieved \LocalPrunedFOne{}\% test macro-F1, below the baseline's \NewImageMacroFOne{}\%. The image model was exported to ONNX and ExecuTorch/PTE. The on-device evaluation covered 32 configurations on four phone models.
 
-\begin{samepage}
-In a computer-based proxy test at 50 kbit/s and 600 ms round-trip time, metadata and compressed images succeeded in 257/257 attempts, versus 230/257 (89.49\%) for originals.\par
-\end{samepage}
+The tested post-training quantization (PTQ) and quantization-aware training (QAT) configurations reduced model size but performed below the baseline in flood recognition, so they were not integrated into the app.
 
-RQ1 does not establish Product superiority over independently selected Additive (ARI 0.9072 versus 0.9191; Holm \(p=0.2560\)). RQ2 supports exact-copy invariance under fixed grouping without general alignment gains (NDCG@5 0.6669 versus random 0.6763). RQ3 favors nearest-first on simulated harm and deadline misses.
+On the task of classifying English CrisisMMD posts by informativeness, the text-only model achieved \MMTextFOne{}\% macro-F1 and the image--text model achieved \MMFusionFOne{}\%. The experiment on Vietnamese translations with AI-generated labels used \VISilverTrainN{} training pairs, \VISilverDevN{} validation pairs and \VISilverTestN{} test pairs. The model combined text features from DistilBERT with image features and kept both encoders frozen. It achieved \VISilverFusionFOne{}\% macro-F1 and \VISilverFusionRecall{}\% recall for requests for assistance. After fine-tuning, DistilBERT averaged \VISilverFineFOne{}\% macro-F1 and \VISilverFineRecall{}\% recall over three training runs with different seeds.
+
+\textbf{Mobile app.} The Vietnamese models showed limited recall for requests for assistance, and typing a free-text description can delay reporting in an emergency. The app lets users select from five predefined emergency signs. Logistic regression computes an urgency score that the app sends to the server along with the predicted flood level and report data. The app saves reports before sending them. Depending on connection quality and prediction confidence, it sends an original image, a compressed image or report data alone. Without Internet access, the app sends an SMS according to its configuration and granted permissions, and queues the report until the connection returns.
+
+On the Samsung S10e, turning off connectivity exposed a synchronization error in the first test. After the fix, the second test confirmed that the app kept the report in the queue and sent it successfully to the server when connectivity returned. Two SOS messages were sent and received successfully at the test phone number. In a computer-based proxy test at 50 kbit/s and 600 ms round-trip time, transmissions of report data alone and reports with compressed images succeeded in 257/257 attempts each. Reports with original images succeeded in 230/257 attempts (89.49\%).
+
+\textbf{Rescue information website.} The system maps report locations, clusters reports by location, time and content, and ranks them to support verification, team assignment and status updates. In simulation, \textbf{RQ1} did not establish a clustering advantage for Product over independently tuned Additive. Their ARI scores were 0.9072 and 0.9191, respectively, with Holm-adjusted \(p = 0.2560\). \textbf{RQ2} showed that the priority score stayed the same when exact copies were added with evidence grouping and scoring inputs held fixed. The proposed score showed no general ranking benefit, with NDCG@5 of 0.6669 versus 0.6763 for the random baseline. \textbf{RQ3} showed that nearest-first yielded lower simulated harm and a lower deadline miss rate than the proposed priority score across 40 seeds.
+
+The phone test confirmed that the app could queue and resend a report after a disconnection. Dispatch effectiveness in actual rescue operations requires evaluation with rescue agencies.
 
 \FormSection{5. Products:}
-Registered products include a disaster rescue app, a rescue information website and a trained multimodal AI model package. The model handover covers flood-level image classification. Text and image--text models were tested offline. Other outputs are a research bulletin, a summary and a demonstration video of up to two minutes.
+The project’s products include a disaster rescue app, a rescue information website and a multimodal AI model package. The model handover covers flood-level recognition from images. The text and image--text models were evaluated on test datasets and have yet to be integrated into the app. The required university outputs are a research bulletin, a research summary and a demonstration video of up to two minutes.
 
-``Stress-Testing Product-Gated Clustering and Bounded Priority Ranking for Flood-Rescue Reports: A Synthetic Study'' was published online on 13 November 2026 in ISDS 2026, Part II, CCIS vol.~3253, pp.~\ProjectPublicationPages. DOI~\ProjectPublicationDOI.
+``Stress-Testing Product-Gated Clustering and Bounded Priority Ranking for Flood-Rescue Reports: A Synthetic Study'' by Thanh-Trong Nguyen, Ngoc-Anh Le, Nhu-Quynh Nguyen, Tuong-Hung Cao, Hung-Thinh Ngo, Xuan-Phuong Chau, Lan Phuong Phan and Thanh-Khoa Nguyen was published online on 13 November 2026 in the ISDS 2026 proceedings, Part II, Springer Nature, \textit{Communications in Computer and Information Science} (CCIS, Scopus Q3), vol.~3253, pp.~\ProjectPublicationPages. DOI~\ProjectPublicationDOI.
 
 \FormSection{6. Effects, technology transfer means and applicability:}
-Transfer to Can Tho University is planned for education and research. Field use requires professional validation.
+The products support teaching and research in edge AI, model optimization and rescue information management. The app saves and sends reports under intermittent connectivity, and the map organizes those reports to support verification and assignment. Effects on rescue response times, costs and harm require field evaluation.
+
+The products are to be packaged and transferred to the College of Information and Communication Technology at Can Tho University for archiving, teaching and research. Further work includes expanding image and Vietnamese rescue datasets, improving model compression, refining the structured form, developing free-text analysis as a supplementary feature, testing on real 2G/3G networks and evaluating the system with rescue agencies.

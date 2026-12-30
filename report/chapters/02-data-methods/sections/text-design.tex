@@ -23,7 +23,7 @@ Tiền xử lý chuẩn hóa Unicode và khoảng trắng, giữ dấu, chữ s�
  p_{\mathrm{text}}=\operatorname{softmax}\!\left(W\,\operatorname{Dropout}(h_{\mathrm{text}})+b\right).
  \label{eq:text-proposed}
 \end{equation}
-Nhánh frozen giữ encoder và học LR; nhánh fine-tuning cập nhật encoder cùng đầu hai lớp. Pilot dùng tối đa 128 token, dropout 0.2, batch hiệu dụng 16, AdamW, hai learning rate \(10^{-5}\) và \(2\times10^{-5}\), tối đa năm epoch, patience 2. Learning rate chọn theo macro-F1 validation trung bình ba seed; TF-IDF + LR là đối chứng trên cùng dữ liệu. Chi tiết và kết quả ở Mục~\ref{sec:vi-silver-pilot}.
+Nhánh frozen giữ encoder và học LR; nhánh fine-tuning cập nhật encoder cùng đầu hai lớp. Thử nghiệm thăm dò dùng tối đa 128 token, dropout 0.2, batch hiệu dụng 16, AdamW, hai learning rate \(10^{-5}\) và \(2\times10^{-5}\), tối đa năm epoch, patience 2. Learning rate chọn theo macro-F1 validation trung bình ba seed; TF-IDF + LR là đối chứng trên cùng dữ liệu. Chi tiết và kết quả ở Mục~\ref{sec:vi-silver-pilot}.
 
 \subsection{Sử dụng đầu ra}
 Văn bản bổ sung nhu cầu và tình trạng người bị ảnh hưởng mà ảnh có thể không thể hiện. Đầu ra phân loại hỗ trợ xác minh; điểm request không thay trực tiếp \(E_i\). Trích xuất địa điểm, số người và dấu hiệu là hướng bổ sung, cần nhãn span và đánh giá precision/recall/F1 riêng. Chẳng hạn, “ba người gồm một trẻ nhỏ” có tổng số ba; “chưa ai bị thương” cần giữ thông tin phủ định.

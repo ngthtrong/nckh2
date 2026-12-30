@@ -413,7 +413,7 @@ def generate_flowchart():
     nodes.append(add_cell("c_304", "Không đổi: Trả 304\nNot Modified (ETag)", STYLE_ACT, parent="lane_core", x=20, y=360, w=120, h=45))
     nodes.append(add_cell("c_fetch", "Có đổi: Lấy danh sách\nbáo cáo active_only\n(bỏ resolved/cancelled)", STYLE_ACT, parent="lane_core", x=140, y=360, w=160, h=50))
     nodes.append(add_cell("c_adapt", "Adapter to_report_v2:\nTrích xuất [F, U, N, V],\nTách ca thiếu tọa độ", STYLE_ACT, parent="lane_core", x=140, y=435, w=160, h=50))
-    nodes.append(add_cell("c_rev", "Đưa ca thiếu GPS vào\nHàng xem xét (Review Queue)", "rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#FB8C00;fontSize=11;fontFamily=Helvetica;", parent="lane_core", x=20, y=515, w=140, h=50))
+    nodes.append(add_cell("c_rev", "Đưa ca thiếu GPS vào\nHàng xem xét", "rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#FB8C00;fontSize=11;fontFamily=Helvetica;", parent="lane_core", x=20, y=515, w=140, h=50))
     nodes.append(add_cell("c_graph", "Xây dựng ma trận tương đồng\nC_ij (khoảng cách Haversine,\nmức ngập, độ khẩn cấp)", STYLE_ACT, parent="lane_core", x=180, y=515, w=170, h=55))
     nodes.append(add_cell("c_louvain", "Phân cụm cộng đồng Louvain\n& Xác định clusterKey\n(ID nhỏ nhất trong cụm)", STYLE_ACT, parent="lane_core", x=180, y=595, w=170, h=55))
     nodes.append(add_cell("c_score", "Tính điểm ưu tiên P(c)\ncho từng cụm -> Xếp hạng cụm\n& Ghi cache Snapshot", STYLE_ACT, parent="lane_core", x=140, y=675, w=160, h=50))
@@ -520,7 +520,7 @@ def generate_flowchart_adaptive_mobile():
     nodes.append(add_edge("ae_6", "", STYLE_EDGE, "am_fields", "am_hive"))
     nodes.append(add_edge("ae_7", "", STYLE_EDGE, "am_hive", "am_probe"))
     nodes.append(add_edge("ae_8", "", STYLE_EDGE, "am_probe", "am_net_eval"))
-    nodes.append(add_edge("ae_9", "Mất data", STYLE_EDGE, "am_net_eval", "am_sms"))
+    nodes.append(add_edge("ae_9", "Mất kết nối dữ liệu", STYLE_EDGE, "am_net_eval", "am_sms"))
     nodes.append(add_edge("ae_10", "<50 kbps", STYLE_EDGE, "am_net_eval", "am_meta"))
     nodes.append(add_edge("ae_11", "50-1000 kbps", STYLE_EDGE, "am_net_eval", "am_comp"))
     nodes.append(add_edge("ae_12", ">=1000 kbps", STYLE_EDGE, "am_net_eval", "am_orig"))
@@ -697,7 +697,7 @@ def generate_system_architecture():
 
     # 2.2 Review Queue (Col 2)
     c_review = (
-        "<b>Hàng xem xét (Review Queue)</b><br>"
+        "<b>Hàng xem xét</b><br>"
         "<font style=\"font-size:12px;color:#37474F;\">"
         "• Tách riêng ca thiếu GPS<br>"
         "• Thẩm tra &amp; gọi điện xác minh<br>"
@@ -1177,7 +1177,7 @@ def generate_flow_01():
     nodes.append(add_edge("e8", "", STYLE_EDGE, "make_record", "save_outbox"))
     nodes.append(add_edge("e9", "", STYLE_EDGE, "save_outbox", "probe"))
     nodes.append(add_edge("e10", "", STYLE_EDGE, "probe", "mode_dec"))
-    nodes.append(add_edge("e11", "Mất data", STYLE_EDGE, "mode_dec", "send_sms"))
+    nodes.append(add_edge("e11", "Mất kết nối dữ liệu", STYLE_EDGE, "mode_dec", "send_sms"))
     nodes.append(add_edge("e12", "Chập chờn", STYLE_EDGE, "mode_dec", "queue_retry"))
     nodes.append(add_edge("e13", "Có mạng", STYLE_EDGE, "mode_dec", "send_http"))
     nodes.append(add_edge("e14", "", STYLE_EDGE, "send_sms", "show_status"))
@@ -1245,7 +1245,7 @@ def generate_flow_03():
     nodes.append(add_cell("eval_net", "Phân loại băng thông\n& Độ tin cậy AI?", STYLE_DEC, x=390, y=345, w=180, h=75))
 
     # 4 Adaptive branches matching Table 3.2
-    nodes.append(add_cell("mode_sms", "1. MẤT DATA HOÀN TOÀN:\n- Gửi tin SMS SOS tóm tắt\n- Giữ Outbox chờ mạng", STYLE_WARN, x=40, y=460, w=190, h=65))
+    nodes.append(add_cell("mode_sms", "1. MẤT KẾT NỐI DỮ LIỆU HOÀN TOÀN:\n- Gửi tin SMS SOS tóm tắt\n- Giữ Outbox chờ mạng", STYLE_WARN, x=40, y=460, w=190, h=65))
     nodes.append(add_cell("mode_meta", "2. MẠNG YẾU (<50 kbps)\nhoặc (Mạnh & Conf >= 0.90):\n- Gửi metadata JSON\n  POST /sync/messages", STYLE_ACT, x=255, y=460, w=200, h=65))
     nodes.append(add_cell("mode_comp", "3. MẠNG TRUNG BÌNH (50-1000 kbps):\n- JPEG q=60, cạnh ngắn 1024px\n- Gửi multipart POST /api/reports", "rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F57C00;fontSize=11;fontFamily=Helvetica;", x=480, y=460, w=215, h=65))
     nodes.append(add_cell("mode_orig", "4. MẠNG MẠNH (>=1000 kbps & Conf<0.9):\n- Giữ nguyên ảnh gốc\n- Gửi multipart POST /api/reports", STYLE_OK, x=720, y=460, w=220, h=65))
@@ -1264,7 +1264,7 @@ def generate_flow_03():
     nodes.append(add_edge("e2", "", STYLE_EDGE, "call_deliv", "save_hive"))
     nodes.append(add_edge("e3", "", STYLE_EDGE, "save_hive", "probe"))
     nodes.append(add_edge("e4", "", STYLE_EDGE, "probe", "eval_net"))
-    nodes.append(add_edge("e5", "Mất data", STYLE_EDGE, "eval_net", "mode_sms"))
+    nodes.append(add_edge("e5", "Mất kết nối dữ liệu", STYLE_EDGE, "eval_net", "mode_sms"))
     nodes.append(add_edge("e6", "<50k / c>=0.9", STYLE_EDGE, "eval_net", "mode_meta"))
     nodes.append(add_edge("e7", "50-1000k", STYLE_EDGE, "eval_net", "mode_comp"))
     nodes.append(add_edge("e8", ">=1000k", STYLE_EDGE, "eval_net", "mode_orig"))
@@ -1353,7 +1353,7 @@ def generate_flow_06():
     nodes.append(add_cell("gps_dec", "Báo cáo có\ntọa độ GPS?", STYLE_DEC, x=370, y=470, w=140, h=65))
 
     # 2 Branches: Missing GPS -> Review Queue vs GPS OK -> Graph
-    nodes.append(add_cell("to_review", "THIẾU GPS:\nĐưa vào Hàng xem xét (Review Queue)\nđể điều phối viên xác minh thủ công", STYLE_WARN, x=100, y=565, w=230, h=65))
+    nodes.append(add_cell("to_review", "THIẾU GPS:\nĐưa vào Hàng xem xét\nđể điều phối viên xác minh thủ công", STYLE_WARN, x=100, y=565, w=230, h=65))
     nodes.append(add_cell("build_graph", "CÓ GPS:\nXây ma trận tương đồng C_ij\n(Khoảng cách Haversine, ngập F, khẩn cấp U)", STYLE_ACT, x=450, y=565, w=250, h=65))
 
     nodes.append(add_cell("louvain", "Thuật toán Phân cụm Louvain:\n- Tối ưu hóa Modularité mạng lưới\n- Xác định clusterKey (ID nhỏ nhất)", STYLE_ACT, x=450, y=665, w=250, h=65))
@@ -1396,7 +1396,7 @@ def generate_flow_07():
 
     # 2 Branches
     nodes.append(add_cell("pick_map", "XÁC ĐỊNH ĐƯỢC VỊ TRÍ:\nChấm vị trí trên bản đồ Leaflet\nhoặc nhập địa chỉ cụ thể", STYLE_OK, x=510, y=460, w=230, h=60))
-    nodes.append(add_cell("no_loc", "CHƯA RÕ VỊ TRÍ:\nĐặt lat/lng = null\nĐưa vào Hàng xem xét (Review Queue)", STYLE_WARN, x=150, y=460, w=230, h=60))
+    nodes.append(add_cell("no_loc", "CHƯA RÕ VỊ TRÍ:\nĐặt lat/lng = null\nĐưa vào Hàng xem xét", STYLE_WARN, x=150, y=460, w=230, h=60))
 
     # Merge
     nodes.append(add_cell("submit_api", "Gọi POST /api/reports/manual:\n- Gán source = 'manual'\n- Ghi operator_id thực hiện", STYLE_ACT, x=330, y=555, w=220, h=60))

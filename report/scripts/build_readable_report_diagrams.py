@@ -159,7 +159,7 @@ def usecase_mobile():
     direct_case(d,sms,ids[0],'extend',(390,65))
     direct_case(d,sms,ids[1],'extend',(389,113))
     direct_case(d,ai,ids[1],'extend',(389,177))
-    d.text(10,404,'SMS: khi gửi data chưa thành công và đủ điều kiện. Nhận diện ảnh: khi có ảnh và AI sẵn sàng.',ha='left',size=9)
+    d.text(10,404,'SMS: khi gửi dữ liệu chưa thành công và đủ điều kiện. Nhận diện ảnh: khi có ảnh và AI sẵn sàng.',ha='left',size=9)
     d.text(10,418,'Actor ngoài ranh giới hệ thống; association là đoạn thẳng không mũi tên; «extend» hướng về use case cơ sở.',ha='left',size=9)
     return d
 
@@ -277,25 +277,25 @@ def compose():
         'send':(2,3,'deliverRecord\nGửi thích ứng; ACK metadata\nẢnh có thể đồng bộ sau',False),
         'done':(2,4,'Hiển thị kết quả gửi\nChưa ACK: giữ hàng đợi/retry',False)},
         [('open','photo',''),('photo','infer','Có'),('photo','fallback','Không'),('infer','form',''),('fallback','form',''),('form','lr',''),('lr','gps',''),('gps','check',''),('check','record',''),('record','queue',''),('queue','send',''),('send','done','')],
-        'Ảnh và AI hỗ trợ khai báo; dữ liệu thiếu được giữ rõ ràng. E_i được gửi nhưng adapter hiện chưa đọc trực tiếp trường này.')
+        'Ảnh và AI hỗ trợ khai báo; dữ liệu thiếu được giữ rõ ràng. Máy chủ ưu tiên E_i; không đọc được mới dùng urgency hoặc từ khóa mô tả.')
 
 
 def adaptive():
     return gridflow('flow_03_adaptive_network_send','Truyền tải thích ứng, ACK và hoàn tất ảnh',['1 · METADATA / OUTBOX','2 · CHÍNH SÁCH ẢNH','3 · KẾT QUẢ VÀ RETRY'],{
         'save':(0,0,'Lưu bản ghi và xếp Outbox\nGiữ report ID; JCS + hash',False),
-        'data':(0,1,'Có data?',True),
+        'data':(0,1,'Có kết nối dữ liệu?',True),
         'sms':(0,2,'Không: thử SMS nếu đủ điều kiện\nVẫn giữ Outbox chờ HTTP',False),
         'meta':(0,3,'Có: POST /sync/messages\nACK nối theo message_id',False),
         'ack':(0,4,'accepted / duplicate:\nmetadataSynced=true\nXóa message đã ACK',False),
         'image':(1,0,'Còn ảnh phải gửi?',True),
         'probe':(1,1,'Nếu có ảnh: đo /probe\n64 KiB; ngân sách 6 s\nĐánh giá lại khi đồng bộ muộn',False),
-        'modes':(1,2,'≥1000 kbit/s: ảnh gốc\nConfidence ≥0.90: có thể chỉ text\n50–<1000: ảnh nén\n<50 nhưng có data: chỉ text',False),
+        'modes':(1,2,'≥1000 kbit/s: ảnh gốc\nConfidence ≥0.90: có thể chỉ text\n50–<1000: ảnh nén\n<50 nhưng có kết nối dữ liệu: chỉ text',False),
         'upload':(1,3,'Ảnh gốc / ảnh nén JPEG q=60\nNén: cạnh ngắn 1024; giữ tỷ lệ\nPOST /api/reports multipart',False),
         'finish':(1,4,'Ảnh đã có / chế độ chỉ text:\nhoàn tất synced=true',False),
         'retry':(2,0,'Metadata / ảnh lỗi tạm:\nTimeout / 408 / 429 / 5xx\nretry_later: backoff + jitter\nGiữ nguyên ID và hash',False),
         'reject':(2,2,'rejected không retry:\nlưu dead-letter / syncError\nKhông xóa dấu vết lỗi',False),
         'status':(2,4,'GET /api/reports/status\nTheo dõi trạng thái cứu hộ\nĐộc lập trạng thái gửi ảnh',False)},
-        [('save','data',''),('data','sms','Không'),('data','meta','Có',(236,168)),('sms','meta','Có data lại'),('meta','ack',''),('ack','image',''),('image','probe','Có'),('image','finish','Không',(474,300)),('probe','modes',''),('modes','upload','Ảnh'),('modes','finish','Chỉ text',(474,247)),('upload','finish',''),('finish','status',''),('upload','retry','Lỗi tạm'),('meta','reject','rejected',(680,390))],
+        [('save','data',''),('data','sms','Không'),('data','meta','Có',(236,168)),('sms','meta','Có kết nối dữ liệu lại'),('meta','ack',''),('ack','image',''),('image','probe','Có'),('image','finish','Không',(474,300)),('probe','modes',''),('modes','upload','Ảnh'),('modes','finish','Chỉ text',(474,247)),('upload','finish',''),('finish','status',''),('upload','retry','Lỗi tạm'),('meta','reject','rejected',(680,390))],
         'SMS đã được hệ điều hành gửi không có nghĩa gateway/backend đã nhận. ACK metadata không đồng nghĩa ảnh đã gửi xong.')
 
 
@@ -311,7 +311,7 @@ def training():
         'test':(2,0,'Đánh giá test độc lập\nFP32: accuracy / F1 / lỗi nặng\nKhông dùng test chọn checkpoint',False),
         'branches':(2,1,'Các nhánh riêng:\nPTQ calibration trên train; QAT\nCắt tỉa kênh có cấu trúc',False),
         'export':(2,3,'Xuất ONNX và ExecuTorch/PTE\nGiữ tiền xử lý, thứ tự lớp\nĐối chiếu manifest / hash / parity',False),
-        'mobile':(2,4,'Tích hợp Flutter\nĐánh giá runtime / thiết bị\nGiữ provenance từng seed',False)},
+        'mobile':(2,4,'Tích hợp Flutter\nĐánh giá runtime / thiết bị\nGiữ thông tin truy xuất nguồn gốc từng seed',False)},
         [('data','prep',''),('prep','model',''),('model','freeze',''),('freeze','tune',''),('tune','val',''),('val','tune','Còn epoch'),('val','ckpt','Chọn'),('ckpt','test',''),('test','branches',''),('branches','export',''),('export','mobile','')],
         'PTQ, QAT và pruning không phải các bước nén nối tiếp bắt buộc. Không gộp kết quả khác seed/runtime thành một phiên đo.')
 
@@ -320,17 +320,19 @@ def clustering():
     return gridflow('flow_06_clustering_priority','Cache, đồ thị Louvain và ưu tiên có chặn',['1 · CACHE VÀ ĐẦU VÀO','2 · ĐỒ THỊ VÀ CỘNG ĐỒNG','3 · HỌ BẰNG CHỨNG / ƯU TIÊN'],{
         'request':(0,0,'GET /api/clusters\nĐọc version epoch:cluster_rev',False),
         'snapshot':(0,1,'Không đổi: dùng snapshot\nChậm: trả stale + tính nền\nIf-None-Match khớp → 304',False),
-        'active':(0,3,'Đọc active_only\nBỏ resolved và cancelled\nto_report_v2: L,T,F,E,N,V',False),
+        'active':(0,2,'Đọc active_only\nBỏ resolved và cancelled\nto_report_v2: L,T,F,E,N,V',False),
+        'dedup':(0,3,'Gom bản sao exact\nNút đại diện theo nội dung / quan sát\nGiữ ánh xạ mọi ID gốc',False),
         'eligible':(0,4,'Đủ vị trí và thời gian?',True),
         'review':(1,0,'Thiếu L/T: hàng xem xét\nKhông suy tọa độ mặc định',False),
-        'weights':(1,1,'Đủ: ma trận tương đồng\nHaversine / thời gian / ngữ cảnh\nProduct C_ij và độ tin cậy',False),
+        'weights':(1,1,'Ma trận tương đồng nút đại diện\nHaversine / thời gian / ngữ cảnh\nTrọng số Product',False),
         'sparse':(1,2,'Ngưỡng quantile, top-K\nĐối xứng hợp các cạnh',False),
-        'louvain':(1,4,'Louvain: cộng đồng đồ thị\nclusterKey = ID nhỏ nhất\nKhóa có thể đổi khi thành viên đổi',False),
-        'families':(2,0,'Nhóm họ bằng chứng\nFingerprint / envelope\nQ_i và các tổng hợp có chặn',False),
-        'score':(2,1,'Tổng hợp Ē, F̄, N̄, V̄\nƯu tiên có hệ số nhóm yếu thế\nSắp xếp giảm dần P(c)',False),
+        'louvain':(1,4,'Dựng đồ thị các nút đại diện\nLouvain: phát hiện cộng đồng',False),
+        'restore':(2,0,'Ánh xạ nhãn cụm về mọi ID gốc\nclusterKey = ID gốc nhỏ nhất',False),
+        'families':(2,1,'Gom họ bằng chứng trong cụm\nBản sao exact / gần trùng\nQ_i và các tổng hợp có chặn',False),
+        'score':(2,2,'Tổng hợp Ē, F̄, N̄, V̄\nƯu tiên có hệ số nhóm yếu thế\nSắp xếp giảm dần P(c)',False),
         'cache':(2,3,'Lưu snapshot RAM và ETag\nTrả clusters + review\ncomputedAt và stale',False),
         'view':(2,4,'Dashboard hỗ trợ quyết định\nCụm không thay report ID nghiệp vụ',False)},
-        [('request','snapshot',''),('snapshot','active','Tính lại'),('active','eligible',''),('eligible','review','Thiếu'),('eligible','weights','Đủ'),('weights','sparse',''),('sparse','louvain',''),('louvain','families',''),('families','score',''),('score','cache',''),('review','cache',''),('cache','view','')],
+        [('request','snapshot',''),('snapshot','active','Tính lại'),('active','dedup',''),('dedup','eligible',''),('eligible','review','Thiếu'),('eligible','weights','Đủ'),('weights','sparse',''),('sparse','louvain',''),('louvain','restore',''),('restore','families',''),('families','score',''),('score','cache',''),('review','cache',''),('cache','view','')],
         'P(c) = (wE·Ē + wF·F̄ + wN·N̄) × [1 + (μ−1)tanh(V̄/s)]; không thay bằng tổng tuyến tính bốn đại lượng.')
 
 
